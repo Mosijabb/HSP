@@ -16,7 +16,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { ChartCard } from '@/components/ChartCard';
-import { Scene3DControls } from '@/components/Scene3DControls';
 import { NumberField } from '@/components/NumberField';
 import { BinaryRedChart, EvaporationChart, TernaryChart } from '@/charts/BlendCharts';
 import { RED_LABEL, type ChartTokens } from '@/charts/colors';
@@ -152,7 +151,6 @@ export function BlendExplorer({
           <ChartCard
             bodyClassName="h-[26rem] p-0"
             icon={<Atom />}
-            controls={(gd) => <Scene3DControls gd={gd} />}
             expandable
             title="Blend in Hansen space"
             subtitle="Moves live with the sliders"

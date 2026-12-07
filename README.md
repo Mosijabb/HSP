@@ -16,7 +16,7 @@ IndexedDB and in files you export. It installs as a PWA and works offline.
 
 ## Screenshots
 
-| Explore (summary tiles, 3-D Hansen space) | Explore, dark mode (3-D Hansen space) |
+| Explore (3-D Hansen space) | Explore, dark mode (3-D Hansen space) |
 |---|---|
 | ![Explore](docs/screenshots/explore-light.png) | ![Explore dark](docs/screenshots/explore-dark.png) |
 | **Fit** (fitted sphere, convergence) | **Optimize** (blend explorer, ternary RED map) |
@@ -30,7 +30,7 @@ Regenerate the screenshots with `npm run dev`, then `node scripts/screenshots.mj
 
 | Page | What it does |
 |---|---|
-| **Explore** | Pick a material or enter a sphere. Shows: <br>• summary tiles: solvents inside the sphere, best match, target centre, R0 <br>• a 3-D Hansen space with the sphere drawn as a semi-transparent mesh (a true sphere on Ra-scaled 2δD axes, the exact ellipsoid on plain axes), view presets (oblique, δD–δP, δD–δH, δP–δH), a slow turntable spin and full screen. Browsers without WebGL get the same scene drawn as SVG (drag or arrow keys to rotate) <br>• three equal-aspect 2-D projections <br>• a RED bar chart <br>• a sortable, filterable ranking table <br>Hover and selection are linked across all views. Compare mode overlays 2–3 material spheres and classifies solvents as A only, B only, both or neither. |
+| **Explore** | Pick a material or enter a sphere. Shows: <br>• summary tiles: solvents inside the sphere, best match, target centre, R0 <br>• a 3-D Hansen space at the top of the page: the shaded solubility sphere (a true sphere on Ra-scaled 2δD axes, the exact ellipsoid on plain axes) with its shadow on each wall, the solvents as shaded points with floor shadows, drag to rotate (with momentum), scroll or pinch to zoom, view presets (oblique, δD–δP, δD–δH, δP–δH), a slow spin and full screen. It frames the sphere and the bulk of the solvents; "Show all" brings in the few distant ones such as water. Drawn as SVG, so it works in every browser without WebGL and exports as vector graphics <br>• three equal-aspect 2-D projections <br>• a RED bar chart <br>• a sortable, filterable ranking table <br>Hover and selection are linked across all views. Compare mode overlays 2–3 material spheres and classifies solvents as A only, B only, both or neither. |
 | **Fit** | Enter or import test results (solvent + score 0–1). The sphere is fitted in a Web Worker, using either the HSPiP-style desirability (DATA FIT, the default) or the legacy v2.1 objective. Diagnostics: misclassified solvents, the fitted sphere against the data, a convergence trace. Save the result as a material. |
 | **Optimize** | Single solvents and 2–4 component blends from a candidate pool. <br>• Constraints: boiling-point range, flag exclusions (CMR, SVHC, …), min/max fraction, ΔP, RED, cost weight, immiscible pairs, experimental temperature correction. <br>• Every set is solved exactly. Results list compliance flags and export to CSV. <br>• Blend explorer: sliders that move the blend live in 3-D, a ternary RED heatmap with the RED = 1 contour, a binary RED-vs-fraction curve, and an experimental evaporation path. <br>• Target-set mode: dissolve A but not B. |
 | **Library** | CRUD for solvents (tags, favourites, flags, optional descriptors) and materials; CSV import/export with templates; reset to defaults; an immiscible-pair list. |
@@ -107,7 +107,7 @@ navigation works. Any static host can serve `dist/`.
 
 ```
 src/core/       scientific core (pure TS, fully tested)
-src/charts/     Plotly charts, geometry, palette
+src/charts/     3-D Hansen scene (SVG), Plotly 2-D charts, geometry, palette
 src/components/ UI building blocks (shadcn/ui under components/ui)
 src/pages/      Explore, Fit, Optimize, Library, Projects, About
 src/workers/    compute worker (fit / blend / target-set searches)

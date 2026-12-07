@@ -13,8 +13,6 @@ interface Props {
   children: (onGraphDiv: (gd: HTMLElement) => void) => ReactNode;
   /** Extra header content. */
   actions?: ReactNode;
-  /** Controls that need the rendered chart (e.g. 3-D camera presets), floated over it. */
-  controls?: (gd: HTMLElement | null) => ReactNode;
   /** Small icon shown before the title. */
   icon?: ReactNode;
   /** Offer a full-screen button. */
@@ -45,7 +43,6 @@ export function ChartCard({
   filename,
   children,
   actions,
-  controls,
   icon,
   expandable,
   className,
@@ -108,12 +105,7 @@ export function ChartCard({
           ) : null}
         </div>
       </header>
-      <div className={cn('chart-body relative min-h-0 p-1', bodyClassName)}>
-        {children(setGd)}
-        {controls ? (
-          <div className="chrome absolute right-3 bottom-3 z-10">{controls(gd)}</div>
-        ) : null}
-      </div>
+      <div className={cn('chart-body relative min-h-0 p-1', bodyClassName)}>{children(setGd)}</div>
     </section>
   );
 }

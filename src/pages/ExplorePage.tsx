@@ -8,7 +8,6 @@ import { Atom, BarChart3, Crosshair, Grid2x2, Radius, Sparkles, Target } from 'l
 import { classifyRED, raSquared } from '@/core';
 import { ChartCard, EmptyState } from '@/components/ChartCard';
 import { RankingTable, type RankingRow } from '@/components/RankingTable';
-import { Scene3DControls } from '@/components/Scene3DControls';
 import { StatTile } from '@/components/StatTile';
 import { TargetPicker } from '@/components/TargetPicker';
 import { Button } from '@/components/ui/button';
@@ -234,6 +233,40 @@ export function ExplorePage() {
         </div>
       ) : (
         <>
+          <ChartCard
+            className="shadow-raised"
+            bodyClassName="h-[clamp(30rem,calc(100dvh-21.5rem),52rem)] p-0"
+            icon={<Atom />}
+            title="Hansen space (3-D)"
+            subtitle={
+              comparing
+                ? 'Spheres overlaid; points coloured by membership'
+                : `${target.name}: centre ${target.center.map((v) => v.toFixed(1)).join(' / ')}, R0 ${target.r0.toFixed(2)} MPa½ · ${counts.good}/${counts.total} inside the sphere · click a point for details`
+            }
+            filename={`hansen3d_${fileTag}`}
+            expandable
+          >
+            {(onGd) => (
+              <HansenSpace3D
+                points={points}
+                spheres={spheres}
+                scaled={s.scaledView}
+                colorBy={colorBy}
+                {...(groups ? { groups } : {})}
+                sphereOpacity={s.sphereOpacity}
+                showLabels={s.showLabels}
+                {...(blends ? { blends } : {})}
+                hoveredId={s.hoveredId}
+                selectedId={s.selectedId}
+                tokens={t}
+                publication={s.publication}
+                onHover={s.setHovered}
+                onSelect={s.select}
+                onGraphDiv={onGd}
+              />
+            )}
+          </ChartCard>
+
           {comparing ? (
             <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
               {(groups ?? []).map((g) => (
@@ -318,41 +351,6 @@ export function ExplorePage() {
               />
             </div>
           )}
-
-          <ChartCard
-            className="shadow-raised"
-            bodyClassName="h-[clamp(28rem,calc(100dvh-19rem),50rem)] p-0"
-            icon={<Atom />}
-            title="Hansen space (3-D)"
-            subtitle={
-              comparing
-                ? 'Spheres overlaid; points coloured by membership'
-                : `Target: ${target.name}, R0 ${target.r0.toFixed(2)} MPa½ · drag to rotate, scroll to zoom, click a point for details`
-            }
-            filename={`hansen3d_${fileTag}`}
-            controls={(gd) => <Scene3DControls gd={gd} />}
-            expandable
-          >
-            {(onGd) => (
-              <HansenSpace3D
-                points={points}
-                spheres={spheres}
-                scaled={s.scaledView}
-                colorBy={colorBy}
-                {...(groups ? { groups } : {})}
-                sphereOpacity={s.sphereOpacity}
-                showLabels={s.showLabels}
-                {...(blends ? { blends } : {})}
-                hoveredId={s.hoveredId}
-                selectedId={s.selectedId}
-                tokens={t}
-                publication={s.publication}
-                onHover={s.setHovered}
-                onSelect={s.select}
-                onGraphDiv={onGd}
-              />
-            )}
-          </ChartCard>
 
           <div className="grid gap-4 @5xl:grid-cols-5">
             <ChartCard

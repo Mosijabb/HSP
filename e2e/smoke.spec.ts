@@ -11,7 +11,9 @@ test('load app, fit a sphere on the sample data, see the 3-D plot', async ({ pag
   await expect(page.getByRole('heading', { name: 'Explore', level: 1 })).toBeVisible();
   // the default library is seeded and the 3-D Hansen space renders
   await expect(
-    page.locator('section[aria-label="Hansen space (3-D)"] .js-plotly-plot'),
+    page
+      .locator('section[aria-label="Hansen space (3-D)"]')
+      .getByRole('img', { name: /Three-dimensional Hansen space/ }),
   ).toBeVisible();
   await expect(page.getByText(/of 180 solvents inside/)).toBeVisible();
 
@@ -27,9 +29,11 @@ test('load app, fit a sphere on the sample data, see the 3-D plot', async ({ pag
   await expect(summary).toContainText('DATA FIT');
   await expect(summary).toContainText(/0 \/ 30/);
 
-  const plot = page.locator('section[aria-label="Fitted sphere vs test data"] .js-plotly-plot');
-  await expect(plot).toBeVisible();
-  await expect(plot.locator('canvas').first()).toBeVisible();
+  await expect(
+    page
+      .locator('section[aria-label="Fitted sphere vs test data"]')
+      .getByRole('img', { name: /Three-dimensional Hansen space/ }),
+  ).toBeVisible();
   await expect(page.locator('section[aria-label="Fitted sphere vs test data"]')).toContainText(
     'Fitted sphere (R0',
   );

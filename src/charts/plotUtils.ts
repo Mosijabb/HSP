@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import type * as PlotlyNS from 'plotly.js';
 import type { Layout, PlotlyHTMLElement } from 'plotly.js';
 import { chartTokens, type ChartTokens, type Mode } from './colors';
+import { exportSvgChart, findExportSvg, svgChartToDataURL } from './svgExport';
 
 type PlotlyStatic = typeof PlotlyNS;
 let plotlyRef: PlotlyStatic | null = null;
@@ -14,12 +15,14 @@ export function registerPlotly(p: unknown): void {
 
 export type ExportFormat = 'png' | 'svg';
 
-/** Exports a rendered chart: PNG at 2× scale or SVG (3-D scenes are rasterised by Plotly). */
+/** Exports a rendered chart: PNG at 2× scale or SVG. */
 export async function exportChart(
   gd: HTMLElement,
   format: ExportFormat,
   filename: string,
 ): Promise<void> {
+  const svg = findExportSvg(gd);
+  if (svg) return exportSvgChart(svg, format, filename);
   if (!plotlyRef) throw new Error('Chart library not loaded yet.');
   await plotlyRef.downloadImage(gd as PlotlyHTMLElement, {
     format,
@@ -32,6 +35,8 @@ export async function exportChart(
 
 /** Renders a chart to a PNG data URL (used by the PDF report). */
 export async function chartToDataURL(gd: HTMLElement, width = 1000, height = 650): Promise<string> {
+  const svg = findExportSvg(gd);
+  if (svg) return svgChartToDataURL(svg, width, height);
   if (!plotlyRef) throw new Error('Chart library not loaded yet.');
   return plotlyRef.toImage(gd as PlotlyHTMLElement, { format: 'png', width, height, scale: 2 });
 }
@@ -39,25 +44,6 @@ export async function chartToDataURL(gd: HTMLElement, width = 1000, height = 650
 /** Plotly gets the app's own (self-hosted) typeface, with system fallbacks for exports. */
 export const CHART_FONT =
   '"Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-
-/** Applies a layout update (e.g. a camera move) to a rendered chart. */
-export function relayoutChart(gd: HTMLElement, update: Record<string, unknown>): void {
-  if (!plotlyRef) return;
-  void plotlyRef.relayout(gd as PlotlyHTMLElement, update as Partial<Layout>);
-}
-
-let webgl: boolean | null = null;
-/** True when the browser can create a WebGL context (needed for the 3-D charts). */
-export function hasWebGL(): boolean {
-  if (webgl !== null) return webgl;
-  try {
-    const c = document.createElement('canvas');
-    webgl = !!(c.getContext('webgl2') ?? c.getContext('webgl'));
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-}
 
 export function baseLayout(t: ChartTokens, publication: boolean): Partial<Layout> {
   const size = publication ? 16 : 12;

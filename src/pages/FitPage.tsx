@@ -25,7 +25,6 @@ import {
   type REDClass,
 } from '@/core';
 import { ChartCard, EmptyState } from '@/components/ChartCard';
-import { Scene3DControls } from '@/components/Scene3DControls';
 import { NativeSelect } from '@/components/NativeSelect';
 import { NumberField } from '@/components/NumberField';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -626,7 +625,6 @@ function FitResults({
           className="shadow-raised"
           bodyClassName="h-[clamp(26rem,calc(100dvh-18rem),42rem)] p-0"
           icon={<Atom />}
-          controls={(gd) => <Scene3DControls gd={gd} />}
           expandable
           title="Fitted sphere vs test data"
           subtitle="Squares mark misclassified solvents"

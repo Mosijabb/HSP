@@ -153,6 +153,19 @@ TypeScript below 6.1. `baseUrl` was dropped because it is deprecated in TS 6.
 `react-plotly.js/factory` is used with `plotly.js-dist-min`, so the full plotly.js source
 is not bundled. Charts are loaded lazily.
 
+### E3a. The 3-D Hansen space is the app's own SVG renderer
+Plotly's 3-D scenes need WebGL and the 4.6 MB Plotly chunk, and on real data they framed
+the space badly: a few far solvents (water, δH 42) stretched the box into a thin column
+with a small sphere at the bottom. The 3-D Hansen space is therefore drawn by
+`src/charts/HansenSpace3D.tsx` as SVG with an orthographic camera (`scene3d.ts`):
+- it renders in every browser, at once, with no WebGL;
+- the sphere's outline is exact for any angle (the projected ellipse P·M·Pᵀ), and the box
+  is framed on the sphere and the 4th–96th percentile of a large solvent set ("Show all"
+  shows everything; small sets such as fit data are never trimmed);
+- exports are true vector SVG, PNG is rasterised in the browser, and the PDF report uses
+  the same path. A figure that leaves distant solvents out says so in a note.
+Plotly still draws the 2-D charts.
+
 ### E4. shadcn/ui
 The `radix-nova` style is used with the `cn` helper package published by shadcn (it
 replaces clsx + tailwind-merge). The `next-themes` dependency was removed; the app passes
@@ -175,7 +188,8 @@ at the user's request.
 - **Text:** jsPDF with an embedded DejaVu Sans font, lazy-loaded only for reports, so that
   δ, ½, Σ, ≥ and subscripts render.
 - **Figures:** rendered off-screen with the same chart components in publication style,
-  then rasterised with `Plotly.toImage`.
+  then rasterised (`Plotly.toImage` for the 2-D charts, the browser's own SVG renderer
+  for the 3-D Hansen space).
 
 ### E8. Accessibility
 - **Audit:** axe-core (WCAG 2 A/AA) reports 0 violations on all six pages in light and
