@@ -121,6 +121,16 @@ The global min/max fraction limits apply to the components of blends; single sol
 (k = 1) are exempt. A solvent's own max-fraction cap still applies, so a solvent capped
 at 30 % is never proposed on its own.
 
+### D15. Default solvent database
+The default database uses Hansen (2007) handbook values, cross-checked by the policy in
+`docs/DATA.md`: 180 solvents, 138 cross-checked, 42 single-source (flagged), 10 omitted
+because sources conflicted. Where HSPiP (Abbott 2013) revised a value, the handbook value
+is kept and the revision is quoted in `notes`, because the spec asks for handbook values.
+
+### D16. No shipped polymer spheres; synthetic demo data
+The materials table starts empty (the spec says it is user-created). The demo test set is
+synthetic and labelled as such. Nothing that looks like experimental data is fabricated.
+
 ## Engineering
 
 ### E1. Legacy sources

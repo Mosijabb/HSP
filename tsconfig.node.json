@@ -13,7 +13,8 @@
     "noEmit": true,
     "strict": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "resolveJsonModule": true
   },
   "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
 }

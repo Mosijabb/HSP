@@ -1,0 +1,3338 @@
+{
+ "_NOTICE": "VALUES MUST BE VERIFIED BY THE USER AGAINST THE PRIMARY SOURCE BEFORE PUBLICATION USE. HSP values are Hansen (2007) handbook values where available (see 'source' and 'crossCheck' per record; crossChecked=false means a single, unconfirmed source). Hazard flags are indicative only (CLP harmonised classification / REACH lists as of the build date) — always consult the current ECHA C&L Inventory and the supplier SDS.",
+ "version": "1.0.0",
+ "units": {
+  "dD": "MPa^0.5",
+  "dP": "MPa^0.5",
+  "dH": "MPa^0.5",
+  "molarVolume": "cm3/mol",
+  "boilingPoint": "degC"
+ },
+ "references": {
+  "Hansen 2007": "Hansen, C. M. (2007). Hansen Solubility Parameters: A User's Handbook, 2nd ed. CRC Press, Boca Raton. Appendix A, Table A.1.",
+  "Accu Dyne": "Accu Dyne Test, 'Surface Tension, Hansen Solubility Parameters, Molar Volume, Enthalpy of Evaporation, and Molecular Weight of Selected Liquids', https://www.accudynetest.com/solubility_table.html (HSP from Hansen 2007).",
+  "Abbott 2013": "Abbott, S. (2013). HSP_Calculations.xlsx, https://www.hansen-solubility.com (HSPiP values; some differ from Hansen 2007).",
+  "Stenutz": "Stenutz, R. Hansen solubility parameters, https://www.stenutz.eu/chem/solv24.php (converted from (cal/cm3)^0.5).",
+  "Jabbari 2019": "Jabbari, M. et al. (2019). Finding Solvent for Polyamide 11 Using a Computer Software. Z. Phys. Chem. doi:10.1515/zpch-2018-1299, Table 1."
+ },
+ "flagDefinitions": {
+  "flammable": "CLP Flam. Liq. 1 or 2 (flash point < 23 °C)",
+  "cmr-1a-1b": "CLP Carc., Muta. or Repr. category 1A/1B",
+  "reach-svhc": "On the REACH Candidate List of Substances of Very High Concern",
+  "reach-annex-xvii": "Subject to a REACH Annex XVII restriction entry (scope varies by use)",
+  "acute-tox-1-3": "CLP Acute Tox. category 1–3 (any route)",
+  "ozone-depleting": "Controlled under the Montreal Protocol",
+  "solid-25c": "Melting point at or above ~25 °C (solid or near-solid at room temperature)",
+  "peroxide-former": "Forms explosive peroxides on storage"
+ },
+ "stats": {
+  "A": 138,
+  "B": 42,
+  "omitted": 10,
+  "accudyne": 74,
+  "corrected": 3
+ },
+ "solvents": [
+  {
+   "id": "1-1-1-trichloroethane",
+   "name": "1,1,1-Trichloroethane",
+   "cas": "71-55-6",
+   "dD": 16.8,
+   "dP": 4.3,
+   "dH": 2.0,
+   "molarVolume": 99.3,
+   "boilingPoint": 74.0,
+   "class": "halogenated",
+   "flags": [
+    "ozone-depleting",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-1-2-2-tetrachloroethane",
+   "name": "1,1,2,2-Tetrachloroethane",
+   "cas": "79-34-5",
+   "dD": 18.8,
+   "dP": 5.1,
+   "dH": 5.3,
+   "molarVolume": 105.2,
+   "boilingPoint": 146.0,
+   "class": "halogenated",
+   "flags": [
+    "acute-tox-1-3",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-1-2-trichloroethane",
+   "name": "1,1,2-Trichloroethane",
+   "cas": "79-00-5",
+   "dD": 18.2,
+   "dP": 5.3,
+   "dH": 6.8,
+   "molarVolume": 92.9,
+   "boilingPoint": 114.0,
+   "class": "halogenated",
+   "flags": [
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-1-2-trichlorotrifluoroethane-cfc-113",
+   "name": "1,1,2-Trichlorotrifluoroethane (CFC-113)",
+   "cas": "76-13-1",
+   "dD": 14.7,
+   "dP": 1.6,
+   "dH": 0.0,
+   "molarVolume": 119.2,
+   "boilingPoint": 48.0,
+   "class": "halogenated",
+   "flags": [
+    "ozone-depleting"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-1-dichloroethylene",
+   "name": "1,1-Dichloroethylene",
+   "cas": "75-35-4",
+   "dD": 17.0,
+   "dP": 6.8,
+   "dH": 4.5,
+   "molarVolume": 79.0,
+   "boilingPoint": 32.0,
+   "class": "halogenated",
+   "flags": [
+    "flammable",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-2-4-trichlorobenzene",
+   "name": "1,2,4-Trichlorobenzene",
+   "cas": "120-82-1",
+   "dD": 20.2,
+   "dP": 6.0,
+   "dH": 3.2,
+   "molarVolume": 125.5,
+   "boilingPoint": 214.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-2-dibromoethane",
+   "name": "1,2-Dibromoethane",
+   "cas": "106-93-4",
+   "dD": 19.2,
+   "dP": 3.5,
+   "dH": 8.6,
+   "molarVolume": 87.0,
+   "boilingPoint": 131.0,
+   "class": "halogenated",
+   "flags": [
+    "cmr-1a-1b",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-2-dichloroethane",
+   "name": "1,2-Dichloroethane",
+   "cas": "107-06-2",
+   "dD": 19.0,
+   "dP": 7.4,
+   "dH": 4.1,
+   "molarVolume": 79.4,
+   "boilingPoint": 83.5,
+   "class": "halogenated",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-2-dimethoxyethane",
+   "name": "1,2-Dimethoxyethane",
+   "cas": "110-71-4",
+   "dD": 15.4,
+   "dP": 6.3,
+   "dH": 6.0,
+   "molarVolume": 103.9,
+   "boilingPoint": 85.0,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b",
+    "reach-svhc",
+    "peroxide-former"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "1-3-butanediol",
+   "name": "1,3-Butanediol",
+   "cas": "107-88-0",
+   "dD": 16.6,
+   "dP": 10.0,
+   "dH": 21.5,
+   "molarVolume": 89.9,
+   "boilingPoint": 207.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-3-dioxolane",
+   "name": "1,3-Dioxolane",
+   "cas": "646-06-0",
+   "dD": 18.1,
+   "dP": 6.6,
+   "dH": 9.3,
+   "molarVolume": 69.9,
+   "boilingPoint": 76.0,
+   "class": "ether",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-4-dioxane",
+   "name": "1,4-Dioxane",
+   "cas": "123-91-1",
+   "dD": 19.0,
+   "dP": 1.8,
+   "dH": 7.4,
+   "molarVolume": 85.7,
+   "boilingPoint": 101.0,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "peroxide-former"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (17.5, 1.8, 9)."
+  },
+  {
+   "id": "1-bromonaphthalene",
+   "name": "1-Bromonaphthalene",
+   "cas": "90-11-9",
+   "dD": 20.3,
+   "dP": 3.1,
+   "dH": 4.1,
+   "molarVolume": 140.0,
+   "boilingPoint": 281.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-butanol",
+   "name": "1-Butanol",
+   "cas": "71-36-3",
+   "dD": 16.0,
+   "dP": 5.7,
+   "dH": 15.8,
+   "molarVolume": 91.5,
+   "boilingPoint": 117.7,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "1-chlorobutane",
+   "name": "1-Chlorobutane",
+   "cas": "109-69-3",
+   "dD": 16.2,
+   "dP": 5.5,
+   "dH": 2.0,
+   "molarVolume": 104.5,
+   "boilingPoint": 78.0,
+   "class": "halogenated",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-decanol",
+   "name": "1-Decanol",
+   "cas": "112-30-1",
+   "dD": 17.5,
+   "dP": 2.6,
+   "dH": 10.0,
+   "molarVolume": 191.8,
+   "boilingPoint": 231.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-hexanol",
+   "name": "1-Hexanol",
+   "cas": "111-27-3",
+   "dD": 15.9,
+   "dP": 5.8,
+   "dH": 12.5,
+   "molarVolume": 125.2,
+   "boilingPoint": 157.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-methoxy-2-propanol-pgme",
+   "name": "1-Methoxy-2-propanol (PGME)",
+   "cas": "107-98-2",
+   "dD": 15.6,
+   "dP": 6.3,
+   "dH": 11.6,
+   "molarVolume": 93.8,
+   "boilingPoint": 120.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-methoxy-2-propyl-acetate-pgmea",
+   "name": "1-Methoxy-2-propyl acetate (PGMEA)",
+   "cas": "108-65-6",
+   "dD": 15.6,
+   "dP": 5.6,
+   "dH": 9.8,
+   "molarVolume": 137.1,
+   "boilingPoint": 146.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "1-methylnaphthalene",
+   "name": "1-Methylnaphthalene",
+   "cas": "90-12-0",
+   "dD": 20.6,
+   "dP": 0.8,
+   "dH": 4.7,
+   "molarVolume": 138.8,
+   "boilingPoint": 245.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "1-nitropropane",
+   "name": "1-Nitropropane",
+   "cas": "108-03-2",
+   "dD": 16.6,
+   "dP": 12.3,
+   "dH": 5.5,
+   "molarVolume": 88.4,
+   "boilingPoint": 131.0,
+   "class": "nitro",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "1-octanol",
+   "name": "1-Octanol",
+   "cas": "111-87-5",
+   "dD": 17.0,
+   "dP": 3.3,
+   "dH": 11.9,
+   "molarVolume": 157.7,
+   "boilingPoint": 195.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "1-pentanol",
+   "name": "1-Pentanol",
+   "cas": "71-41-0",
+   "dD": 15.9,
+   "dP": 4.5,
+   "dH": 13.9,
+   "molarVolume": 108.6,
+   "boilingPoint": 138.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (15.9, 5.9, 13.9)."
+  },
+  {
+   "id": "1-propanol",
+   "name": "1-Propanol",
+   "cas": "71-23-8",
+   "dD": 16.0,
+   "dP": 6.8,
+   "dH": 17.4,
+   "molarVolume": 75.2,
+   "boilingPoint": 97.2,
+   "class": "alcohol",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "2-butanol",
+   "name": "2-Butanol",
+   "cas": "78-92-2",
+   "dD": 15.8,
+   "dP": 5.7,
+   "dH": 14.5,
+   "molarVolume": 92.0,
+   "boilingPoint": 99.5,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-butoxyethanol",
+   "name": "2-Butoxyethanol",
+   "cas": "111-76-2",
+   "dD": 16.0,
+   "dP": 5.1,
+   "dH": 12.3,
+   "molarVolume": 131.6,
+   "boilingPoint": 171.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-butoxyethyl-acetate",
+   "name": "2-Butoxyethyl acetate",
+   "cas": "112-07-2",
+   "dD": 15.3,
+   "dP": 7.5,
+   "dH": 6.8,
+   "molarVolume": 171.2,
+   "boilingPoint": 192.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ],
+   "notes": "Stenutz lists (15.3, 4.5, 8.8)."
+  },
+  {
+   "id": "2-ethoxyethanol",
+   "name": "2-Ethoxyethanol",
+   "cas": "110-80-5",
+   "dD": 16.2,
+   "dP": 9.2,
+   "dH": 14.3,
+   "molarVolume": 97.8,
+   "boilingPoint": 135.0,
+   "class": "glycol ether",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-ethoxyethyl-acetate",
+   "name": "2-Ethoxyethyl acetate",
+   "cas": "111-15-9",
+   "dD": 15.9,
+   "dP": 4.7,
+   "dH": 10.6,
+   "molarVolume": 136.1,
+   "boilingPoint": 156.0,
+   "class": "glycol ether",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-ethyl-1-hexanol",
+   "name": "2-Ethyl-1-hexanol",
+   "cas": "104-76-7",
+   "dD": 15.9,
+   "dP": 3.3,
+   "dH": 11.8,
+   "molarVolume": 156.6,
+   "boilingPoint": 184.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "2-heptanone",
+   "name": "2-Heptanone",
+   "cas": "110-43-0",
+   "dD": 16.2,
+   "dP": 5.7,
+   "dH": 4.1,
+   "molarVolume": 139.8,
+   "boilingPoint": 151.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-hexanone",
+   "name": "2-Hexanone",
+   "cas": "591-78-6",
+   "dD": 15.3,
+   "dP": 6.1,
+   "dH": 4.1,
+   "molarVolume": 123.6,
+   "boilingPoint": 127.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "2-methoxyethanol",
+   "name": "2-Methoxyethanol",
+   "cas": "109-86-4",
+   "dD": 16.2,
+   "dP": 9.2,
+   "dH": 16.4,
+   "molarVolume": 79.1,
+   "boilingPoint": 124.0,
+   "class": "glycol ether",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (16, 8.2, 15)."
+  },
+  {
+   "id": "2-nitropropane",
+   "name": "2-Nitropropane",
+   "cas": "79-46-9",
+   "dD": 16.2,
+   "dP": 12.1,
+   "dH": 4.1,
+   "molarVolume": 90.6,
+   "boilingPoint": 120.0,
+   "class": "nitro",
+   "flags": [
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-octanol",
+   "name": "2-Octanol",
+   "cas": "123-96-6",
+   "dD": 16.1,
+   "dP": 4.9,
+   "dH": 11.0,
+   "molarVolume": 159.1,
+   "boilingPoint": 179.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "2-pentanone",
+   "name": "2-Pentanone",
+   "cas": "107-87-9",
+   "dD": 16.0,
+   "dP": 7.6,
+   "dH": 4.7,
+   "molarVolume": 107.3,
+   "boilingPoint": 102.0,
+   "class": "ketone",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-phenoxyethanol",
+   "name": "2-Phenoxyethanol",
+   "cas": "122-99-6",
+   "dD": 17.8,
+   "dP": 5.7,
+   "dH": 14.3,
+   "molarVolume": 125.3,
+   "boilingPoint": 247.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-propanol",
+   "name": "2-Propanol",
+   "cas": "67-63-0",
+   "dD": 15.8,
+   "dP": 6.1,
+   "dH": 16.4,
+   "molarVolume": 76.8,
+   "boilingPoint": 82.3,
+   "class": "alcohol",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "2-pyrrolidone",
+   "name": "2-Pyrrolidone",
+   "cas": "616-45-5",
+   "dD": 19.4,
+   "dP": 17.4,
+   "dH": 11.3,
+   "molarVolume": 76.4,
+   "boilingPoint": 245.0,
+   "class": "amide",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "4-methyl-2-pentanol",
+   "name": "4-Methyl-2-pentanol",
+   "cas": "108-11-2",
+   "dD": 15.4,
+   "dP": 3.3,
+   "dH": 12.3,
+   "molarVolume": 127.2,
+   "boilingPoint": 132.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "acetic-acid",
+   "name": "Acetic acid",
+   "cas": "64-19-7",
+   "dD": 14.5,
+   "dP": 8.0,
+   "dH": 13.5,
+   "molarVolume": 57.1,
+   "boilingPoint": 118.0,
+   "class": "acid",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "acetone",
+   "name": "Acetone",
+   "cas": "67-64-1",
+   "dD": 15.5,
+   "dP": 10.4,
+   "dH": 7.0,
+   "molarVolume": 74.0,
+   "boilingPoint": 56.0,
+   "class": "ketone",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "acetonitrile",
+   "name": "Acetonitrile",
+   "cas": "75-05-8",
+   "dD": 15.3,
+   "dP": 18.0,
+   "dH": 6.1,
+   "molarVolume": 52.6,
+   "boilingPoint": 81.6,
+   "class": "nitrile",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "acetophenone",
+   "name": "Acetophenone",
+   "cas": "98-86-2",
+   "dD": 19.6,
+   "dP": 8.6,
+   "dH": 3.7,
+   "molarVolume": 117.4,
+   "boilingPoint": 202.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "acrylonitrile",
+   "name": "Acrylonitrile",
+   "cas": "107-13-1",
+   "dD": 16.0,
+   "dP": 12.8,
+   "dH": 6.8,
+   "molarVolume": 67.1,
+   "boilingPoint": 77.0,
+   "class": "nitrile",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "allyl-alcohol",
+   "name": "Allyl alcohol",
+   "cas": "107-18-6",
+   "dD": 16.2,
+   "dP": 10.8,
+   "dH": 16.8,
+   "molarVolume": 68.4,
+   "boilingPoint": 97.0,
+   "class": "alcohol",
+   "flags": [
+    "flammable",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "aniline",
+   "name": "Aniline",
+   "cas": "62-53-3",
+   "dD": 19.4,
+   "dP": 5.1,
+   "dH": 10.2,
+   "molarVolume": 91.5,
+   "boilingPoint": 184.0,
+   "class": "amine",
+   "flags": [
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Stenutz lists (19.39, 5.09, 10)."
+  },
+  {
+   "id": "anisole",
+   "name": "Anisole",
+   "cas": "100-66-3",
+   "dD": 17.8,
+   "dP": 4.1,
+   "dH": 6.7,
+   "molarVolume": 119.1,
+   "boilingPoint": 154.0,
+   "class": "ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "benzaldehyde",
+   "name": "Benzaldehyde",
+   "cas": "100-52-7",
+   "dD": 19.4,
+   "dP": 7.4,
+   "dH": 5.3,
+   "molarVolume": 101.5,
+   "boilingPoint": 179.0,
+   "class": "other",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Stenutz lists (18.72, 8.59, 5.32)."
+  },
+  {
+   "id": "benzene",
+   "name": "Benzene",
+   "cas": "71-43-2",
+   "dD": 18.4,
+   "dP": 0.0,
+   "dH": 2.0,
+   "molarVolume": 89.4,
+   "boilingPoint": 80.1,
+   "class": "aromatic",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "benzonitrile",
+   "name": "Benzonitrile",
+   "cas": "100-47-0",
+   "dD": 17.4,
+   "dP": 9.0,
+   "dH": 3.3,
+   "molarVolume": 102.6,
+   "boilingPoint": 191.0,
+   "class": "nitrile",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "benzyl-alcohol",
+   "name": "Benzyl alcohol",
+   "cas": "100-51-6",
+   "dD": 18.4,
+   "dP": 6.3,
+   "dH": 13.7,
+   "molarVolume": 103.6,
+   "boilingPoint": 205.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "benzyl-benzoate",
+   "name": "Benzyl benzoate",
+   "cas": "120-51-4",
+   "dD": 20.0,
+   "dP": 5.1,
+   "dH": 5.2,
+   "molarVolume": 190.0,
+   "boilingPoint": 324.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "biphenyl",
+   "name": "Biphenyl",
+   "cas": "92-52-4",
+   "dD": 21.4,
+   "dP": 1.0,
+   "dH": 2.0,
+   "molarVolume": 154.1,
+   "boilingPoint": 255.0,
+   "class": "aromatic",
+   "flags": [
+    "solid-25c"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "bromobenzene",
+   "name": "Bromobenzene",
+   "cas": "108-86-1",
+   "dD": 20.5,
+   "dP": 5.5,
+   "dH": 4.1,
+   "molarVolume": 105.3,
+   "boilingPoint": 156.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "bromochloromethane",
+   "name": "Bromochloromethane",
+   "cas": "74-97-5",
+   "dD": 17.3,
+   "dP": 5.7,
+   "dH": 3.5,
+   "molarVolume": 65.0,
+   "boilingPoint": 68.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "bromoform",
+   "name": "Bromoform",
+   "cas": "75-25-2",
+   "dD": 21.4,
+   "dP": 4.1,
+   "dH": 6.1,
+   "molarVolume": 87.5,
+   "boilingPoint": 149.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "butyric-acid",
+   "name": "Butyric acid",
+   "cas": "107-92-6",
+   "dD": 14.9,
+   "dP": 4.1,
+   "dH": 10.6,
+   "molarVolume": 92.5,
+   "boilingPoint": 164.0,
+   "class": "acid",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "butyronitrile",
+   "name": "Butyronitrile",
+   "cas": "109-74-0",
+   "dD": 15.3,
+   "dP": 12.4,
+   "dH": 5.1,
+   "molarVolume": 87.0,
+   "boilingPoint": 117.0,
+   "class": "nitrile",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "carbon-disulfide",
+   "name": "Carbon disulfide",
+   "cas": "75-15-0",
+   "dD": 20.5,
+   "dP": 0.0,
+   "dH": 0.6,
+   "molarVolume": 60.0,
+   "boilingPoint": 46.0,
+   "class": "sulfur",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "carbon-tetrachloride",
+   "name": "Carbon tetrachloride",
+   "cas": "56-23-5",
+   "dD": 17.8,
+   "dP": 0.0,
+   "dH": 0.6,
+   "molarVolume": 97.1,
+   "boilingPoint": 76.7,
+   "class": "halogenated",
+   "flags": [
+    "acute-tox-1-3",
+    "ozone-depleting",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "chlorobenzene",
+   "name": "Chlorobenzene",
+   "cas": "108-90-7",
+   "dD": 19.0,
+   "dP": 4.3,
+   "dH": 2.0,
+   "molarVolume": 102.1,
+   "boilingPoint": 132.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "chloroform",
+   "name": "Chloroform",
+   "cas": "67-66-3",
+   "dD": 17.8,
+   "dP": 3.1,
+   "dH": 5.7,
+   "molarVolume": 80.7,
+   "boilingPoint": 61.2,
+   "class": "halogenated",
+   "flags": [
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "cyclohexane",
+   "name": "Cyclohexane",
+   "cas": "110-82-7",
+   "dD": 16.8,
+   "dP": 0.0,
+   "dH": 0.2,
+   "molarVolume": 108.7,
+   "boilingPoint": 80.7,
+   "class": "aliphatic",
+   "flags": [
+    "flammable",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "cyclohexanol",
+   "name": "Cyclohexanol",
+   "cas": "108-93-0",
+   "dD": 17.4,
+   "dP": 4.1,
+   "dH": 13.5,
+   "molarVolume": 106.0,
+   "boilingPoint": 161.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "cyclohexanone",
+   "name": "Cyclohexanone",
+   "cas": "108-94-1",
+   "dD": 17.8,
+   "dP": 6.3,
+   "dH": 5.1,
+   "molarVolume": 104.0,
+   "boilingPoint": 156.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (17.8, 8.4, 5.1)."
+  },
+  {
+   "id": "cyclohexyl-chloride",
+   "name": "Cyclohexyl chloride",
+   "cas": "542-18-7",
+   "dD": 17.3,
+   "dP": 5.5,
+   "dH": 2.0,
+   "molarVolume": 118.6,
+   "boilingPoint": 142.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "cyclopentanone",
+   "name": "Cyclopentanone",
+   "cas": "120-92-3",
+   "dD": 17.9,
+   "dP": 11.9,
+   "dH": 5.2,
+   "molarVolume": 89.1,
+   "boilingPoint": 131.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "d-limonene",
+   "name": "d-Limonene",
+   "cas": "5989-27-5",
+   "dD": 17.2,
+   "dP": 1.8,
+   "dH": 4.3,
+   "molarVolume": 162.9,
+   "boilingPoint": 176.0,
+   "class": "terpene",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "decalin",
+   "name": "Decalin",
+   "cas": "91-17-8",
+   "dD": 18.0,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 156.9,
+   "boilingPoint": 190.0,
+   "class": "aliphatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "diacetone-alcohol",
+   "name": "Diacetone alcohol",
+   "cas": "123-42-2",
+   "dD": 15.8,
+   "dP": 8.2,
+   "dH": 10.8,
+   "molarVolume": 124.2,
+   "boilingPoint": 166.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "dibenzyl-ether",
+   "name": "Dibenzyl ether",
+   "cas": "103-50-4",
+   "dD": 17.3,
+   "dP": 3.7,
+   "dH": 7.3,
+   "molarVolume": 192.7,
+   "boilingPoint": 298.0,
+   "class": "ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ],
+   "notes": "Stenutz lists (17.41, 3.7, 7.4)."
+  },
+  {
+   "id": "dibutyl-phthalate",
+   "name": "Dibutyl phthalate",
+   "cas": "84-74-2",
+   "dD": 17.8,
+   "dP": 8.6,
+   "dH": 4.1,
+   "molarVolume": 266.0,
+   "boilingPoint": 340.0,
+   "class": "ester",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Stenutz lists (16.77, 8.59, 4.09)."
+  },
+  {
+   "id": "dichloromethane",
+   "name": "Dichloromethane",
+   "cas": "75-09-2",
+   "dD": 18.2,
+   "dP": 6.3,
+   "dH": 6.1,
+   "molarVolume": 63.9,
+   "boilingPoint": 39.6,
+   "class": "halogenated",
+   "flags": [
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (17, 7.3, 7.1)."
+  },
+  {
+   "id": "diethyl-carbonate",
+   "name": "Diethyl carbonate",
+   "cas": "105-58-8",
+   "dD": 16.6,
+   "dP": 3.1,
+   "dH": 6.1,
+   "molarVolume": 121.0,
+   "boilingPoint": 126.0,
+   "class": "carbonate",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diethyl-ether",
+   "name": "Diethyl ether",
+   "cas": "60-29-7",
+   "dD": 14.5,
+   "dP": 2.9,
+   "dH": 5.1,
+   "molarVolume": 104.8,
+   "boilingPoint": 34.6,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "peroxide-former"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (14.5, 2.9, 4.6)."
+  },
+  {
+   "id": "diethyl-ketone",
+   "name": "Diethyl ketone",
+   "cas": "96-22-0",
+   "dD": 15.8,
+   "dP": 7.6,
+   "dH": 4.7,
+   "molarVolume": 106.4,
+   "boilingPoint": 102.0,
+   "class": "ketone",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diethyl-phthalate",
+   "name": "Diethyl phthalate",
+   "cas": "84-66-2",
+   "dD": 17.6,
+   "dP": 9.6,
+   "dH": 4.5,
+   "molarVolume": 198.0,
+   "boilingPoint": 295.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "diethylamine",
+   "name": "Diethylamine",
+   "cas": "109-89-7",
+   "dD": 14.9,
+   "dP": 2.3,
+   "dH": 6.1,
+   "molarVolume": 103.2,
+   "boilingPoint": 55.0,
+   "class": "amine",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diethylene-glycol",
+   "name": "Diethylene glycol",
+   "cas": "111-46-6",
+   "dD": 16.6,
+   "dP": 12.0,
+   "dH": 20.7,
+   "molarVolume": 94.9,
+   "boilingPoint": 245.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Stenutz lists (16.2, 14.71, 20.5)."
+  },
+  {
+   "id": "diethylene-glycol-monobutyl-ether",
+   "name": "Diethylene glycol monobutyl ether",
+   "cas": "112-34-5",
+   "dD": 16.0,
+   "dP": 7.0,
+   "dH": 10.6,
+   "molarVolume": 170.6,
+   "boilingPoint": 230.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diethylene-glycol-monoethyl-ether",
+   "name": "Diethylene glycol monoethyl ether",
+   "cas": "111-90-0",
+   "dD": 16.1,
+   "dP": 9.2,
+   "dH": 12.2,
+   "molarVolume": 130.9,
+   "boilingPoint": 202.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diethylene-glycol-monomethyl-ether",
+   "name": "Diethylene glycol monomethyl ether",
+   "cas": "111-77-3",
+   "dD": 16.2,
+   "dP": 7.8,
+   "dH": 12.6,
+   "molarVolume": 118.0,
+   "boilingPoint": 194.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "diglyme",
+   "name": "Diglyme",
+   "cas": "111-96-6",
+   "dD": 15.7,
+   "dP": 6.1,
+   "dH": 6.5,
+   "molarVolume": 142.0,
+   "boilingPoint": 162.0,
+   "class": "ether",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc",
+    "peroxide-former"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "diisobutyl-ketone",
+   "name": "Diisobutyl ketone",
+   "cas": "108-83-8",
+   "dD": 16.0,
+   "dP": 3.7,
+   "dH": 4.1,
+   "molarVolume": 177.1,
+   "boilingPoint": 168.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "dimethoxymethane-methylal",
+   "name": "Dimethoxymethane (methylal)",
+   "cas": "109-87-5",
+   "dD": 15.0,
+   "dP": 1.8,
+   "dH": 8.6,
+   "molarVolume": 169.4,
+   "boilingPoint": 42.0,
+   "class": "ether",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "dimethyl-phthalate",
+   "name": "Dimethyl phthalate",
+   "cas": "131-11-3",
+   "dD": 18.6,
+   "dP": 10.8,
+   "dH": 4.9,
+   "molarVolume": 163.0,
+   "boilingPoint": 284.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "dimethyl-sulfoxide",
+   "name": "Dimethyl sulfoxide",
+   "cas": "67-68-5",
+   "dD": 18.4,
+   "dP": 16.4,
+   "dH": 10.2,
+   "molarVolume": 71.3,
+   "boilingPoint": 189.0,
+   "class": "sulfur",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "dipropylene-glycol",
+   "name": "Dipropylene glycol",
+   "cas": "25265-71-8",
+   "dD": 16.5,
+   "dP": 10.6,
+   "dH": 17.7,
+   "molarVolume": 130.9,
+   "boilingPoint": 231.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "dipropylene-glycol-methyl-ether",
+   "name": "Dipropylene glycol methyl ether",
+   "cas": "34590-94-8",
+   "dD": 15.5,
+   "dP": 5.7,
+   "dH": 11.2,
+   "molarVolume": 157.4,
+   "boilingPoint": 190.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "epichlorohydrin",
+   "name": "Epichlorohydrin",
+   "cas": "106-89-8",
+   "dD": 18.9,
+   "dP": 7.6,
+   "dH": 6.6,
+   "molarVolume": 78.4,
+   "boilingPoint": 117.0,
+   "class": "ether",
+   "flags": [
+    "cmr-1a-1b",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "ethanol",
+   "name": "Ethanol",
+   "cas": "64-17-5",
+   "dD": 15.8,
+   "dP": 8.8,
+   "dH": 19.4,
+   "molarVolume": 58.5,
+   "boilingPoint": 78.4,
+   "class": "alcohol",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "ethanolamine",
+   "name": "Ethanolamine",
+   "cas": "141-43-5",
+   "dD": 17.0,
+   "dP": 15.5,
+   "dH": 21.2,
+   "molarVolume": 59.8,
+   "boilingPoint": 170.0,
+   "class": "amine",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "ethyl-acetate",
+   "name": "Ethyl acetate",
+   "cas": "141-78-6",
+   "dD": 15.8,
+   "dP": 5.3,
+   "dH": 7.2,
+   "molarVolume": 98.5,
+   "boilingPoint": 77.1,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "ethyl-benzoate",
+   "name": "Ethyl benzoate",
+   "cas": "93-89-0",
+   "dD": 17.9,
+   "dP": 6.2,
+   "dH": 6.0,
+   "molarVolume": 143.2,
+   "boilingPoint": 212.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "ethyl-formate",
+   "name": "Ethyl formate",
+   "cas": "109-94-4",
+   "dD": 15.5,
+   "dP": 7.2,
+   "dH": 7.6,
+   "molarVolume": 80.2,
+   "boilingPoint": 54.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "ethyl-lactate",
+   "name": "Ethyl lactate",
+   "cas": "97-64-3",
+   "dD": 16.0,
+   "dP": 7.6,
+   "dH": 12.5,
+   "molarVolume": 115.0,
+   "boilingPoint": 154.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "ethylbenzene",
+   "name": "Ethylbenzene",
+   "cas": "100-41-4",
+   "dD": 17.8,
+   "dP": 0.6,
+   "dH": 1.4,
+   "molarVolume": 123.1,
+   "boilingPoint": 136.0,
+   "class": "aromatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "ethylene-glycol",
+   "name": "Ethylene glycol",
+   "cas": "107-21-1",
+   "dD": 17.0,
+   "dP": 11.0,
+   "dH": 26.0,
+   "molarVolume": 55.8,
+   "boilingPoint": 197.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "ethylenediamine",
+   "name": "Ethylenediamine",
+   "cas": "107-15-3",
+   "dD": 16.6,
+   "dP": 8.8,
+   "dH": 17.0,
+   "molarVolume": 67.3,
+   "boilingPoint": 116.0,
+   "class": "amine",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "formamide",
+   "name": "Formamide",
+   "cas": "75-12-7",
+   "dD": 17.2,
+   "dP": 26.2,
+   "dH": 19.0,
+   "molarVolume": 39.8,
+   "boilingPoint": 210.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "formic-acid",
+   "name": "Formic acid",
+   "cas": "64-18-6",
+   "dD": 14.3,
+   "dP": 11.9,
+   "dH": 16.6,
+   "molarVolume": 37.8,
+   "boilingPoint": 101.0,
+   "class": "acid",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "furan",
+   "name": "Furan",
+   "cas": "110-00-9",
+   "dD": 17.8,
+   "dP": 1.8,
+   "dH": 5.3,
+   "molarVolume": 72.5,
+   "boilingPoint": 31.0,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "furfural",
+   "name": "Furfural",
+   "cas": "98-01-1",
+   "dD": 18.6,
+   "dP": 14.9,
+   "dH": 5.1,
+   "molarVolume": 83.2,
+   "boilingPoint": 162.0,
+   "class": "other",
+   "flags": [
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "furfuryl-alcohol",
+   "name": "Furfuryl alcohol",
+   "cas": "98-00-0",
+   "dD": 17.4,
+   "dP": 7.6,
+   "dH": 15.1,
+   "molarVolume": 86.5,
+   "boilingPoint": 170.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "glycerol",
+   "name": "Glycerol",
+   "cas": "56-81-5",
+   "dD": 17.4,
+   "dP": 12.1,
+   "dH": 29.3,
+   "molarVolume": 73.3,
+   "boilingPoint": 290.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "hexamethylphosphoramide",
+   "name": "Hexamethylphosphoramide",
+   "cas": "680-31-9",
+   "dD": 18.5,
+   "dP": 8.6,
+   "dH": 11.3,
+   "molarVolume": 175.7,
+   "boilingPoint": 233.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "hexylene-glycol",
+   "name": "Hexylene glycol",
+   "cas": "107-41-5",
+   "dD": 15.7,
+   "dP": 8.4,
+   "dH": 17.8,
+   "molarVolume": 123.0,
+   "boilingPoint": 197.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "isoamyl-acetate",
+   "name": "Isoamyl acetate",
+   "cas": "123-92-2",
+   "dD": 15.3,
+   "dP": 3.1,
+   "dH": 7.0,
+   "molarVolume": 148.8,
+   "boilingPoint": 142.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "isoamyl-alcohol",
+   "name": "Isoamyl alcohol",
+   "cas": "123-51-3",
+   "dD": 15.8,
+   "dP": 5.2,
+   "dH": 13.3,
+   "molarVolume": 109.4,
+   "boilingPoint": 131.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "isobutanol",
+   "name": "Isobutanol",
+   "cas": "78-83-1",
+   "dD": 15.1,
+   "dP": 5.7,
+   "dH": 15.9,
+   "molarVolume": 92.8,
+   "boilingPoint": 108.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "isobutyl-acetate",
+   "name": "Isobutyl acetate",
+   "cas": "110-19-0",
+   "dD": 15.1,
+   "dP": 3.7,
+   "dH": 6.3,
+   "molarVolume": 133.5,
+   "boilingPoint": 117.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "isobutyl-isobutyrate",
+   "name": "Isobutyl isobutyrate",
+   "cas": "97-85-8",
+   "dD": 15.1,
+   "dP": 2.9,
+   "dH": 5.9,
+   "molarVolume": 163.0,
+   "boilingPoint": 147.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "isophorone",
+   "name": "Isophorone",
+   "cas": "78-59-1",
+   "dD": 16.6,
+   "dP": 8.2,
+   "dH": 7.4,
+   "molarVolume": 150.5,
+   "boilingPoint": 215.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (17, 8, 5)."
+  },
+  {
+   "id": "isopropyl-acetate",
+   "name": "Isopropyl acetate",
+   "cas": "108-21-4",
+   "dD": 14.9,
+   "dP": 4.5,
+   "dH": 8.2,
+   "molarVolume": 117.1,
+   "boilingPoint": 89.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "m-cresol",
+   "name": "m-Cresol",
+   "cas": "108-39-4",
+   "dD": 18.0,
+   "dP": 5.1,
+   "dH": 12.9,
+   "molarVolume": 104.7,
+   "boilingPoint": 202.0,
+   "class": "alcohol",
+   "flags": [
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (18.5, 6.5, 13.7)."
+  },
+  {
+   "id": "mesityl-oxide",
+   "name": "Mesityl oxide",
+   "cas": "141-79-7",
+   "dD": 16.4,
+   "dP": 6.1,
+   "dH": 6.1,
+   "molarVolume": 115.6,
+   "boilingPoint": 130.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "mesitylene",
+   "name": "Mesitylene",
+   "cas": "108-67-8",
+   "dD": 18.0,
+   "dP": 0.0,
+   "dH": 0.6,
+   "molarVolume": 139.8,
+   "boilingPoint": 165.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "methanol",
+   "name": "Methanol",
+   "cas": "67-56-1",
+   "dD": 15.1,
+   "dP": 12.3,
+   "dH": 22.3,
+   "molarVolume": 40.7,
+   "boilingPoint": 64.7,
+   "class": "alcohol",
+   "flags": [
+    "flammable",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (14.7, 12.3, 22.3)."
+  },
+  {
+   "id": "methyl-acetate",
+   "name": "Methyl acetate",
+   "cas": "79-20-9",
+   "dD": 15.5,
+   "dP": 7.2,
+   "dH": 7.6,
+   "molarVolume": 79.7,
+   "boilingPoint": 57.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "methyl-benzoate",
+   "name": "Methyl benzoate",
+   "cas": "93-58-3",
+   "dD": 18.9,
+   "dP": 8.2,
+   "dH": 4.7,
+   "molarVolume": 125.1,
+   "boilingPoint": 199.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "methyl-ethyl-ketone",
+   "name": "Methyl ethyl ketone",
+   "cas": "78-93-3",
+   "dD": 16.0,
+   "dP": 9.0,
+   "dH": 5.1,
+   "molarVolume": 90.1,
+   "boilingPoint": 79.6,
+   "class": "ketone",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "methyl-formate",
+   "name": "Methyl formate",
+   "cas": "107-31-3",
+   "dD": 15.3,
+   "dP": 8.4,
+   "dH": 10.2,
+   "molarVolume": 62.2,
+   "boilingPoint": 32.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "methyl-isoamyl-ketone",
+   "name": "Methyl isoamyl ketone",
+   "cas": "110-12-3",
+   "dD": 16.0,
+   "dP": 5.7,
+   "dH": 4.1,
+   "molarVolume": 142.8,
+   "boilingPoint": 144.0,
+   "class": "ketone",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "methyl-isobutyl-ketone",
+   "name": "Methyl isobutyl ketone",
+   "cas": "108-10-1",
+   "dD": 15.3,
+   "dP": 6.1,
+   "dH": 4.1,
+   "molarVolume": 125.8,
+   "boilingPoint": 117.0,
+   "class": "ketone",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "methyl-methacrylate",
+   "name": "Methyl methacrylate",
+   "cas": "80-62-6",
+   "dD": 15.8,
+   "dP": 6.5,
+   "dH": 5.4,
+   "molarVolume": 106.1,
+   "boilingPoint": 101.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "methyl-oleate",
+   "name": "Methyl oleate",
+   "cas": "112-62-9",
+   "dD": 14.5,
+   "dP": 3.9,
+   "dH": 3.7,
+   "molarVolume": 340.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ],
+   "notes": "Abbott 2013 (HSPiP) lists (16.2, 3.8, 4.5)."
+  },
+  {
+   "id": "methyl-tert-butyl-ether",
+   "name": "Methyl tert-butyl ether",
+   "cas": "1634-04-4",
+   "dD": 14.8,
+   "dP": 4.3,
+   "dH": 5.0,
+   "molarVolume": 119.9,
+   "boilingPoint": 55.0,
+   "class": "ether",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "methylcyclohexane",
+   "name": "Methylcyclohexane",
+   "cas": "108-87-2",
+   "dD": 16.0,
+   "dP": 0.0,
+   "dH": 1.0,
+   "molarVolume": 128.3,
+   "boilingPoint": 101.0,
+   "class": "aliphatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ],
+   "notes": "Stenutz lists (16, 0, 0)."
+  },
+  {
+   "id": "morpholine",
+   "name": "Morpholine",
+   "cas": "110-91-8",
+   "dD": 18.8,
+   "dP": 4.9,
+   "dH": 9.2,
+   "molarVolume": 87.1,
+   "boilingPoint": 129.0,
+   "class": "amine",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-n-dimethylacetamide",
+   "name": "N,N-Dimethylacetamide",
+   "cas": "127-19-5",
+   "dD": 16.8,
+   "dP": 11.5,
+   "dH": 10.2,
+   "molarVolume": 92.5,
+   "boilingPoint": 165.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-n-dimethylformamide",
+   "name": "N,N-Dimethylformamide",
+   "cas": "68-12-2",
+   "dD": 17.4,
+   "dP": 13.7,
+   "dH": 11.3,
+   "molarVolume": 77.0,
+   "boilingPoint": 153.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-amyl-acetate",
+   "name": "n-Amyl acetate",
+   "cas": "628-63-7",
+   "dD": 15.8,
+   "dP": 3.3,
+   "dH": 6.1,
+   "molarVolume": 148.0,
+   "boilingPoint": 149.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ],
+   "notes": "Stenutz lists (15.79, 3.91, 6.79)."
+  },
+  {
+   "id": "n-butyl-acetate",
+   "name": "n-Butyl acetate",
+   "cas": "123-86-4",
+   "dD": 15.8,
+   "dP": 3.7,
+   "dH": 6.3,
+   "molarVolume": 132.5,
+   "boilingPoint": 126.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-butylamine",
+   "name": "n-Butylamine",
+   "cas": "109-73-9",
+   "dD": 16.2,
+   "dP": 4.5,
+   "dH": 8.0,
+   "molarVolume": 99.0,
+   "boilingPoint": 78.0,
+   "class": "amine",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "n-decane",
+   "name": "n-Decane",
+   "cas": "124-18-5",
+   "dD": 15.7,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 195.9,
+   "boilingPoint": 174.0,
+   "class": "aliphatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "n-dodecane",
+   "name": "n-Dodecane",
+   "cas": "112-40-3",
+   "dD": 16.0,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 228.6,
+   "boilingPoint": 216.0,
+   "class": "aliphatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-heptane",
+   "name": "n-Heptane",
+   "cas": "142-82-5",
+   "dD": 15.3,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 147.4,
+   "boilingPoint": 98.4,
+   "class": "aliphatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-hexadecane",
+   "name": "n-Hexadecane",
+   "cas": "544-76-3",
+   "dD": 16.3,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 294.1,
+   "boilingPoint": 287.0,
+   "class": "aliphatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "n-hexane",
+   "name": "n-Hexane",
+   "cas": "110-54-3",
+   "dD": 14.9,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 131.6,
+   "boilingPoint": 68.7,
+   "class": "aliphatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-methyl-2-pyrrolidone",
+   "name": "N-Methyl-2-pyrrolidone",
+   "cas": "872-50-4",
+   "dD": 18.0,
+   "dP": 12.3,
+   "dH": 7.2,
+   "molarVolume": 96.5,
+   "boilingPoint": 202.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "n-methylformamide",
+   "name": "N-Methylformamide",
+   "cas": "123-39-7",
+   "dD": 17.4,
+   "dP": 18.8,
+   "dH": 15.9,
+   "molarVolume": 59.1,
+   "boilingPoint": 183.0,
+   "class": "amide",
+   "flags": [
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "n-octane",
+   "name": "n-Octane",
+   "cas": "111-65-9",
+   "dD": 15.5,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 163.5,
+   "boilingPoint": 125.7,
+   "class": "aliphatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-pentane",
+   "name": "n-Pentane",
+   "cas": "109-66-0",
+   "dD": 14.5,
+   "dP": 0.0,
+   "dH": 0.0,
+   "molarVolume": 116.2,
+   "boilingPoint": 36.1,
+   "class": "aliphatic",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "n-propyl-acetate",
+   "name": "n-Propyl acetate",
+   "cas": "109-60-4",
+   "dD": 15.3,
+   "dP": 4.3,
+   "dH": 7.6,
+   "molarVolume": 115.3,
+   "boilingPoint": 102.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "naphthalene",
+   "name": "Naphthalene",
+   "cas": "91-20-3",
+   "dD": 19.2,
+   "dP": 2.0,
+   "dH": 5.9,
+   "molarVolume": 111.5,
+   "boilingPoint": 218.0,
+   "class": "aromatic",
+   "flags": [
+    "solid-25c"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "nitrobenzene",
+   "name": "Nitrobenzene",
+   "cas": "98-95-3",
+   "dD": 20.0,
+   "dP": 8.6,
+   "dH": 4.1,
+   "molarVolume": 102.7,
+   "boilingPoint": 211.0,
+   "class": "nitro",
+   "flags": [
+    "cmr-1a-1b",
+    "acute-tox-1-3"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "nitroethane",
+   "name": "Nitroethane",
+   "cas": "79-24-3",
+   "dD": 16.0,
+   "dP": 15.5,
+   "dH": 4.5,
+   "molarVolume": 71.5,
+   "boilingPoint": 114.0,
+   "class": "nitro",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "nitromethane",
+   "name": "Nitromethane",
+   "cas": "75-52-5",
+   "dD": 15.8,
+   "dP": 18.8,
+   "dH": 5.1,
+   "molarVolume": 54.3,
+   "boilingPoint": 101.0,
+   "class": "nitro",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "o-dichlorobenzene",
+   "name": "o-Dichlorobenzene",
+   "cas": "95-50-1",
+   "dD": 19.2,
+   "dP": 6.3,
+   "dH": 3.3,
+   "molarVolume": 112.8,
+   "boilingPoint": 180.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "o-xylene",
+   "name": "o-Xylene",
+   "cas": "95-47-6",
+   "dD": 17.8,
+   "dP": 1.0,
+   "dH": 3.1,
+   "molarVolume": 121.2,
+   "boilingPoint": 144.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "oleic-acid",
+   "name": "Oleic acid",
+   "cas": "112-80-1",
+   "dD": 14.3,
+   "dP": 3.1,
+   "dH": 14.0,
+   "molarVolume": 320.0,
+   "class": "acid",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "p-xylene",
+   "name": "p-Xylene",
+   "cas": "106-42-3",
+   "dD": 17.6,
+   "dP": 1.0,
+   "dH": 3.1,
+   "molarVolume": 123.2,
+   "boilingPoint": 138.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "phenol",
+   "name": "Phenol",
+   "cas": "108-95-2",
+   "dD": 18.0,
+   "dP": 5.9,
+   "dH": 14.9,
+   "molarVolume": 87.5,
+   "boilingPoint": 182.0,
+   "class": "alcohol",
+   "flags": [
+    "acute-tox-1-3",
+    "solid-25c"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "propionic-acid",
+   "name": "Propionic acid",
+   "cas": "79-09-4",
+   "dD": 14.7,
+   "dP": 5.3,
+   "dH": 12.4,
+   "molarVolume": 75.0,
+   "boilingPoint": 141.0,
+   "class": "acid",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "propionitrile",
+   "name": "Propionitrile",
+   "cas": "107-12-0",
+   "dD": 15.3,
+   "dP": 14.3,
+   "dH": 5.5,
+   "molarVolume": 70.9,
+   "boilingPoint": 97.0,
+   "class": "nitrile",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "propylene-carbonate",
+   "name": "Propylene carbonate",
+   "cas": "108-32-7",
+   "dD": 20.0,
+   "dP": 18.0,
+   "dH": 4.1,
+   "molarVolume": 85.0,
+   "boilingPoint": 242.0,
+   "class": "carbonate",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "propylene-glycol",
+   "name": "Propylene glycol",
+   "cas": "57-55-6",
+   "dD": 16.8,
+   "dP": 9.4,
+   "dH": 23.3,
+   "molarVolume": 73.6,
+   "boilingPoint": 188.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "propylene-glycol-n-butyl-ether",
+   "name": "Propylene glycol n-butyl ether",
+   "cas": "5131-66-8",
+   "dD": 15.3,
+   "dP": 4.5,
+   "dH": 9.2,
+   "molarVolume": 132.0,
+   "boilingPoint": 171.0,
+   "class": "glycol ether",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  },
+  {
+   "id": "propylene-oxide",
+   "name": "Propylene oxide",
+   "cas": "75-56-9",
+   "dD": 15.2,
+   "dP": 8.6,
+   "dH": 6.7,
+   "molarVolume": 67.6,
+   "boilingPoint": 34.0,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "pyridine",
+   "name": "Pyridine",
+   "cas": "110-86-1",
+   "dD": 19.0,
+   "dP": 8.8,
+   "dH": 5.9,
+   "molarVolume": 80.9,
+   "boilingPoint": 115.0,
+   "class": "amine",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "quinoline",
+   "name": "Quinoline",
+   "cas": "91-22-5",
+   "dD": 19.4,
+   "dP": 7.0,
+   "dH": 7.6,
+   "molarVolume": 118.0,
+   "boilingPoint": 237.0,
+   "class": "amine",
+   "flags": [
+    "cmr-1a-1b"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "sec-butyl-acetate",
+   "name": "sec-Butyl acetate",
+   "cas": "105-46-4",
+   "dD": 15.0,
+   "dP": 3.7,
+   "dH": 7.6,
+   "molarVolume": 133.6,
+   "boilingPoint": 112.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Jabbari et al. 2019, Table 1"
+   ]
+  },
+  {
+   "id": "styrene",
+   "name": "Styrene",
+   "cas": "100-42-5",
+   "dD": 18.6,
+   "dP": 1.0,
+   "dH": 4.1,
+   "molarVolume": 115.6,
+   "boilingPoint": 145.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "tert-butanol",
+   "name": "tert-Butanol",
+   "cas": "75-65-0",
+   "dD": 15.2,
+   "dP": 5.1,
+   "dH": 14.7,
+   "molarVolume": 95.8,
+   "boilingPoint": 82.4,
+   "class": "alcohol",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "tert-butyl-acetate",
+   "name": "tert-Butyl acetate",
+   "cas": "540-88-5",
+   "dD": 15.0,
+   "dP": 3.7,
+   "dH": 6.0,
+   "molarVolume": 134.8,
+   "boilingPoint": 98.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ],
+   "notes": "Stenutz lists (14.3, 3.5, 5.89)."
+  },
+  {
+   "id": "tetrachloroethylene",
+   "name": "Tetrachloroethylene",
+   "cas": "127-18-4",
+   "dD": 19.0,
+   "dP": 6.5,
+   "dH": 2.9,
+   "molarVolume": 101.1,
+   "boilingPoint": 121.0,
+   "class": "halogenated",
+   "flags": [],
+   "source": "Jabbari et al. (2019), Table 1 (compiled from ASTM STP1133, Hansen, Mark, Barton)",
+   "crossChecked": true,
+   "crossCheck": [
+    "Jabbari et al. 2019, Table 1"
+   ],
+   "notes": "Recalled Hansen value (18.3, 5.7, 0.0) conflicts; PA11 paper value used."
+  },
+  {
+   "id": "tetrahydrofuran",
+   "name": "Tetrahydrofuran",
+   "cas": "109-99-9",
+   "dD": 16.8,
+   "dP": 5.7,
+   "dH": 8.0,
+   "molarVolume": 81.7,
+   "boilingPoint": 66.0,
+   "class": "ether",
+   "flags": [
+    "flammable",
+    "peroxide-former"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "tetrahydrofurfuryl-alcohol",
+   "name": "Tetrahydrofurfuryl alcohol",
+   "cas": "97-99-4",
+   "dD": 17.8,
+   "dP": 8.2,
+   "dH": 12.9,
+   "molarVolume": 97.4,
+   "boilingPoint": 178.0,
+   "class": "alcohol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "tetralin",
+   "name": "Tetralin",
+   "cas": "119-64-2",
+   "dD": 19.6,
+   "dP": 2.0,
+   "dH": 2.9,
+   "molarVolume": 136.0,
+   "boilingPoint": 207.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "toluene",
+   "name": "Toluene",
+   "cas": "108-88-3",
+   "dD": 18.0,
+   "dP": 1.4,
+   "dH": 2.0,
+   "molarVolume": 106.8,
+   "boilingPoint": 110.6,
+   "class": "aromatic",
+   "flags": [
+    "flammable",
+    "reach-annex-xvii"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "triacetin",
+   "name": "Triacetin",
+   "cas": "102-76-1",
+   "dD": 16.5,
+   "dP": 4.5,
+   "dH": 9.1,
+   "molarVolume": 188.4,
+   "boilingPoint": 259.0,
+   "class": "ester",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "tributyl-phosphate",
+   "name": "Tributyl phosphate",
+   "cas": "126-73-8",
+   "dD": 16.3,
+   "dP": 6.3,
+   "dH": 4.3,
+   "molarVolume": 345.0,
+   "boilingPoint": 289.0,
+   "class": "other",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "trichloroethylene",
+   "name": "Trichloroethylene",
+   "cas": "79-01-6",
+   "dD": 18.0,
+   "dP": 3.1,
+   "dH": 5.3,
+   "molarVolume": 90.2,
+   "boilingPoint": 87.0,
+   "class": "halogenated",
+   "flags": [
+    "cmr-1a-1b",
+    "reach-svhc"
+   ],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)"
+   ]
+  },
+  {
+   "id": "triethyl-phosphate",
+   "name": "Triethyl phosphate",
+   "cas": "78-40-0",
+   "dD": 16.7,
+   "dP": 11.4,
+   "dH": 9.2,
+   "molarVolume": 171.0,
+   "boilingPoint": 215.0,
+   "class": "other",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "triethylamine",
+   "name": "Triethylamine",
+   "cas": "121-44-8",
+   "dD": 17.8,
+   "dP": 0.4,
+   "dH": 1.0,
+   "molarVolume": 139.0,
+   "boilingPoint": 89.0,
+   "class": "amine",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "triethylene-glycol",
+   "name": "Triethylene glycol",
+   "cas": "112-27-6",
+   "dD": 16.0,
+   "dP": 12.5,
+   "dH": 18.6,
+   "molarVolume": 114.0,
+   "boilingPoint": 285.0,
+   "class": "glycol",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "vinyl-acetate",
+   "name": "Vinyl acetate",
+   "cas": "108-05-4",
+   "dD": 16.0,
+   "dP": 7.2,
+   "dH": 5.9,
+   "molarVolume": 92.6,
+   "boilingPoint": 72.0,
+   "class": "ester",
+   "flags": [
+    "flammable"
+   ],
+   "source": "Hansen (2007), Table A.1 (recalled; not independently cross-checked)",
+   "crossChecked": false,
+   "crossCheck": []
+  },
+  {
+   "id": "water",
+   "name": "Water",
+   "cas": "7732-18-5",
+   "dD": 15.6,
+   "dP": 16.0,
+   "dH": 42.3,
+   "molarVolume": 18.0,
+   "boilingPoint": 100.0,
+   "class": "water",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1, as tabulated by Accu Dyne Test",
+   "crossChecked": true,
+   "crossCheck": [
+    "Accu Dyne (Hansen 2007)",
+    "Stenutz"
+   ]
+  },
+  {
+   "id": "xylene-mixed-isomers",
+   "name": "Xylene (mixed isomers)",
+   "cas": "1330-20-7",
+   "dD": 17.6,
+   "dP": 1.0,
+   "dH": 3.1,
+   "molarVolume": 123.3,
+   "boilingPoint": 139.0,
+   "class": "aromatic",
+   "flags": [],
+   "source": "Hansen (2007), Table A.1 (recalled), confirmed by the sources listed in crossCheck",
+   "crossChecked": true,
+   "crossCheck": [
+    "Abbott 2013 (HSPiP)"
+   ]
+  }
+ ]
+}
