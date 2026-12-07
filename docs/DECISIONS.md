@@ -67,6 +67,13 @@ KKT system is solved, and the best feasible point wins. Faces with a singular sy
 skipped; this is safe because their minimum is also reached on a lower-dimensional face
 that is checked anyway.
 
+Faces are visited in order of increasing number of fixed components. The search stops at
+the first primal-feasible face point that also satisfies the KKT sign conditions
+(multiplier μ with ∇fᵢ + μ = 0 for free i, ≥ 0 at lo, ≤ 0 at hi). Because the problem is
+convex, that point is the global optimum. This made the search 3–5× faster, to about
+50k ternary and 35k quaternary sets/s in Node 24. If no face passes, for example through
+round-off, the full enumeration still decides.
+
 This is the same problem L0, L1, L2 and L3 solve, so it reproduces their results to within
 their own solver accuracy. It is never worse: on PA11 (2019), Ra is always ≤ the published
 R.

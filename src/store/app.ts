@@ -4,7 +4,15 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { BlendResult, FitObjective, FitResult, HSP } from '@/core';
+import type {
+  BlendResult,
+  BlendSearchSummary,
+  BlendSort,
+  FitObjective,
+  FitResult,
+  HSP,
+  SelectiveSummary,
+} from '@/core';
 import type { TestRow } from '@/lib/types';
 
 export type ThemePref = 'light' | 'dark' | 'system';
@@ -18,6 +26,51 @@ export interface ManualTarget {
 
 /** What the Explore/Optimize pages analyse: a stored material or a manually entered sphere. */
 export type TargetRef = { kind: 'material'; id: string } | { kind: 'manual' };
+
+export interface OptimizeSettings {
+  mode: 'single' | 'set';
+  poolIds: string[];
+  counts: number[];
+  maxBp: number | null;
+  minBp: number | null;
+  excludeFlags: string[];
+  minFraction: number;
+  maxFraction: number;
+  maxDeltaP: number | null;
+  maxRED: number | null;
+  useImmiscible: boolean;
+  costWeight: number;
+  sort: BlendSort;
+  topN: number;
+  showHealth: boolean;
+  /** Experimental temperature correction of candidate HSPs (°C); 25 = off. */
+  temperature: number;
+  dissolveIds: string[];
+  avoidIds: string[];
+  selectiveOnly: boolean;
+}
+
+export const DEFAULT_OPTIMIZE: OptimizeSettings = {
+  mode: 'single',
+  poolIds: [],
+  counts: [1, 2, 3],
+  maxBp: null,
+  minBp: null,
+  excludeFlags: ['cmr-1a-1b', 'reach-svhc'],
+  minFraction: 0,
+  maxFraction: 1,
+  maxDeltaP: null,
+  maxRED: null,
+  useImmiscible: false,
+  costWeight: 0,
+  sort: 'ra',
+  topN: 50,
+  showHealth: false,
+  temperature: 25,
+  dissolveIds: [],
+  avoidIds: [],
+  selectiveOnly: false,
+};
 
 export interface BlendOverlay {
   /** Label shown in the legend, e.g. "Top 10 blends (Optimize)". */
@@ -50,6 +103,13 @@ interface AppState {
   fitObjective: FitObjective;
   fitSeed: number;
   fitResult: FitResult | null;
+  /** Optimize page. */
+  opt: OptimizeSettings;
+  optResults:
+    | (BlendSearchSummary & { temperature: number; targetName: string; target: HSP; r0: number })
+    | null;
+  selResults: SelectiveSummary | null;
+  selectedBlendKey: string | null;
 
   set: (patch: Partial<AppState>) => void;
   setHovered: (id: string | null) => void;
@@ -87,6 +147,10 @@ export const useApp = create<AppState>()(
       fitObjective: 'desirability',
       fitSeed: 42,
       fitResult: null,
+      opt: DEFAULT_OPTIMIZE,
+      optResults: null,
+      selResults: null,
+      selectedBlendKey: null,
       set: (patch) => set(patch),
       setHovered: (id) => set((s) => (s.hoveredId === id ? s : { hoveredId: id })),
       select: (id) => set((s) => ({ selectedId: id, inspectorOpen: id ? true : s.inspectorOpen })),
@@ -113,7 +177,12 @@ export const useApp = create<AppState>()(
         fitName: s.fitName,
         fitObjective: s.fitObjective,
         fitSeed: s.fitSeed,
+        opt: s.opt,
       }),
+      merge: (persisted, current) => {
+        const p = persisted as Partial<AppState>;
+        return { ...current, ...p, opt: { ...DEFAULT_OPTIMIZE, ...(p?.opt ?? {}) } };
+      },
     },
   ),
 );

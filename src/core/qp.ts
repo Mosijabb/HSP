@@ -98,21 +98,17 @@ export function solveBlendQP(input: BlendQPInput): BlendQPSolution | null {
   let bestPhi: number[] | null = null;
   let bestF = Infinity;
 
-  const state = new Array<number>(n).fill(0); // 0 free, 1 at lo, 2 at hi
-  const total = 3 ** n;
   const free: number[] = [];
   const phi = new Array<number>(n).fill(0);
+  const grad = new Array<number>(n).fill(0);
 
-  for (let code = 0; code < total; code++) {
-    // decode base-3 state
-    let c = code;
+  // Faces in order of increasing number of fixed components. A face point that is primal
+  // feasible and satisfies the KKT sign conditions is the global optimum (convexity), so
+  // the search stops there. The rest of the enumeration is only a fallback for
+  // degenerate or round-off cases.
+  for (const state of faceOrder(n)) {
     let skip = false;
-    for (let i = 0; i < n; i++) {
-      const s = c % 3;
-      c = (c - s) / 3;
-      state[i] = s;
-      if (s === 2 && hi[i] === lo[i]) skip = true; // duplicate of the "at lo" state
-    }
+    for (let i = 0; i < n; i++) if (state[i] === 2 && hi[i] === lo[i]) skip = true; // same as "at lo"
     if (skip) continue;
 
     free.length = 0;
@@ -137,7 +133,6 @@ export function solveBlendQP(input: BlendQPInput): BlendQPSolution | null {
     } else {
       if (m < freeLo - QP_TOL || m > freeHi + QP_TOL) continue;
       if (!solveFace(A, b, g, phi, free, m)) continue; // singular face
-      // feasibility of the free variables
       let feasible = true;
       for (const i of free) {
         const v = phi[i]!;
@@ -153,6 +148,7 @@ export function solveBlendQP(input: BlendQPInput): BlendQPSolution | null {
       bestF = f;
       bestPhi = phi.slice();
     }
+    if (kktOptimal(A, b, g, phi, state, lo, hi, grad)) break;
   }
   if (!bestPhi) return null;
 
@@ -168,6 +164,79 @@ export function solveBlendQP(input: BlendQPInput): BlendQPSolution | null {
     ra: Math.sqrt(ra2),
     objective: g ? ra2 + dot(g, out) : ra2,
   };
+}
+
+/** Face states (0 free, 1 at lo, 2 at hi) ordered by number of fixed components. */
+const FACE_CACHE = new Map<number, number[][]>();
+function faceOrder(n: number): number[][] {
+  let list = FACE_CACHE.get(n);
+  if (!list) {
+    list = [];
+    for (let code = 0; code < 3 ** n; code++) {
+      const st: number[] = [];
+      let c = code;
+      for (let i = 0; i < n; i++) {
+        st.push(c % 3);
+        c = Math.floor(c / 3);
+      }
+      list.push(st);
+    }
+    const fixed = (st: number[]) => st.reduce((a, v) => a + (v ? 1 : 0), 0);
+    list.sort((x, y) => fixed(x) - fixed(y));
+    FACE_CACHE.set(n, list);
+  }
+  return list;
+}
+
+/**
+ * KKT conditions for min f(φ) s.t. Σφ = 1, lo ≤ φ ≤ hi at a primal-feasible φ. There
+ * must be a multiplier μ such that ∇fᵢ + μ = 0 for free i, ∇fᵢ + μ ≥ 0 for i at lo,
+ * and ∇fᵢ + μ ≤ 0 for i at hi. Here ∇f = 2Aᵀ(Aφ − b) + g.
+ */
+function kktOptimal(
+  A: readonly (readonly number[])[],
+  b: readonly number[],
+  g: readonly number[] | null,
+  phi: readonly number[],
+  state: readonly number[],
+  lo: readonly number[],
+  hi: readonly number[],
+  grad: number[],
+): boolean {
+  const n = phi.length;
+  let r0 = -b[0]!;
+  let r1 = -b[1]!;
+  let r2 = -b[2]!;
+  for (let i = 0; i < n; i++) {
+    const a = A[i]!;
+    r0 += phi[i]! * a[0]!;
+    r1 += phi[i]! * a[1]!;
+    r2 += phi[i]! * a[2]!;
+  }
+  let scale = 1;
+  for (let i = 0; i < n; i++) {
+    const a = A[i]!;
+    grad[i] = 2 * (a[0]! * r0 + a[1]! * r1 + a[2]! * r2) + (g ? g[i]! : 0);
+    scale = Math.max(scale, Math.abs(grad[i]!));
+  }
+  const tol = 1e-9 * scale;
+  // feasible interval for μ
+  let muLo = -Infinity;
+  let muHi = Infinity;
+  for (let i = 0; i < n; i++) {
+    const gi = grad[i]!;
+    if (state[i] === 0) {
+      muLo = Math.max(muLo, -gi - tol);
+      muHi = Math.min(muHi, -gi + tol);
+    } else if (lo[i] === hi[i]) {
+      continue; // fixed in both directions
+    } else if (state[i] === 1) {
+      muLo = Math.max(muLo, -gi - tol); // ∇fᵢ + μ ≥ 0
+    } else {
+      muHi = Math.min(muHi, -gi + tol); // ∇fᵢ + μ ≤ 0
+    }
+  }
+  return muLo <= muHi;
 }
 
 /**

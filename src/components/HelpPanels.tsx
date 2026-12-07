@@ -32,3 +32,32 @@ export function FitHelp() {
     </div>
   );
 }
+
+export function OptimizeHelp() {
+  return (
+    <div className="flex flex-col gap-4 text-sm">
+      <h2 className="text-sm font-semibold">How the optimizer works</h2>
+      <p className="text-muted-foreground">
+        For every subset of the candidate pool (1–4 components), the composition that minimises Ra²
+        to the target, under Σφ = 1 and the fraction limits, is found{' '}
+        <strong className="text-foreground">exactly</strong>. The problem is a convex QP, so the
+        solver enumerates the faces of the composition polytope. Blends are ranked by Ra (= RED·R0).
+      </p>
+      <p className="text-muted-foreground">
+        Mixing is linear in volume fraction (Hansen 2007). Miscibility of the components is{' '}
+        <strong className="text-foreground">not</strong> checked. ΔP (max − min δP) is the papers'
+        heuristic and is offered as an optional filter.
+      </p>
+      <p className="text-muted-foreground">
+        Compliance flags list every flagged component in a blend. No mixture hazard score is
+        computed. The legacy health index is an opt-in column for reproducing published tables.
+      </p>
+      <p className="text-muted-foreground">
+        <strong className="text-foreground">Target-set mode</strong> maximises S = min(1 −
+        RED_dissolve, RED_avoid − 1). S &gt; 0 means selective. For blends this objective is not
+        convex, so a lattice scan with a local polish is used (exact for single solvents).
+      </p>
+      <DisplaySettings showColorBy={false} />
+    </div>
+  );
+}

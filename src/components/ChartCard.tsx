@@ -65,7 +65,7 @@ export function ChartCard({
           <Download className="size-4" aria-hidden /> SVG
         </Button>
       </header>
-      <div className={cn('min-h-0 flex-1 p-1', bodyClassName)}>{children(setGd)}</div>
+      <div className={cn('min-h-0 p-1', bodyClassName)}>{children(setGd)}</div>
     </section>
   );
 }
