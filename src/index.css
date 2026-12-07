@@ -128,3 +128,31 @@
     @apply font-sans;
   }
 }
+
+/* ── HSP app tokens ─────────────────────────────────────────────────────── */
+:root {
+  --red-good: #257de0;
+  --red-borderline: #f2a600;
+  --red-poor: #c43c8a;
+}
+.dark {
+  --red-good: #338ced;
+  --red-borderline: #d28e05;
+  --red-poor: #e24d8b;
+}
+@theme inline {
+  --color-red-good: var(--red-good);
+  --color-red-borderline: var(--red-borderline);
+  --color-red-poor: var(--red-poor);
+}
+
+/* Publication mode: white figures, no navigation chrome (charts also drop their toolbars). */
+.publication nav.chrome {
+  display: none;
+}
+
+@media print {
+  .chrome {
+    display: none !important;
+  }
+}

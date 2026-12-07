@@ -1,3 +1,75 @@
+import { Suspense, type ReactNode } from 'react';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { AppShell } from '@/components/AppShell';
+import { DisplaySettings, SolventDetails } from '@/components/Inspector';
+import { useDatabaseReady, useMaterials, useSolvents, useTarget } from '@/hooks/useData';
+import { useRoute, type Route } from '@/lib/router';
+import { useApplyTheme } from '@/lib/theme';
+import { useApp } from '@/store/app';
+import { ExplorePage } from '@/pages/ExplorePage';
+import { Placeholder } from '@/pages/Placeholder';
+
+const TITLES: Record<Route, string> = {
+  explore: 'Explore',
+  fit: 'Fit a solubility sphere',
+  optimize: 'Optimize solvents and blends',
+  library: 'Library',
+  projects: 'Projects',
+  about: 'About',
+};
+
+function ExploreInspector() {
+  const solvents = useSolvents();
+  const materials = useMaterials();
+  const target = useTarget(materials);
+  const selectedId = useApp((s) => s.selectedId);
+  const select = useApp((s) => s.select);
+  const selected = solvents?.find((s) => s.id === selectedId);
+  return (
+    <div className="flex flex-col gap-6">
+      {selected ? (
+        <SolventDetails solvent={selected} target={target} onClose={() => select(null)} />
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Click a point or a table row to see a solvent's details.
+        </p>
+      )}
+      <DisplaySettings />
+    </div>
+  );
+}
+
+function page(route: Route): { body: ReactNode; inspector?: ReactNode } {
+  switch (route) {
+    case 'explore':
+      return { body: <ExplorePage />, inspector: <ExploreInspector /> };
+    default:
+      return { body: <Placeholder title={TITLES[route]} /> };
+  }
+}
+
 export function App() {
-  return <main className="p-6">HSP Solvent Optimizer</main>;
+  const mode = useApplyTheme();
+  const route = useRoute();
+  const { ready, error } = useDatabaseReady();
+  const { body, inspector } = page(route);
+  return (
+    <TooltipProvider>
+      <AppShell route={route} title={TITLES[route]} inspector={inspector}>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : ready ? (
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+            {body}
+          </Suspense>
+        ) : (
+          <p className="text-sm text-muted-foreground">Preparing local database…</p>
+        )}
+      </AppShell>
+      <Toaster theme={mode} position="bottom-right" />
+    </TooltipProvider>
+  );
 }
