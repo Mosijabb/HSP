@@ -1,5 +1,7 @@
 import { Suspense, useEffect, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/components/AppShell';
 import { PwaPrompt } from '@/components/PwaPrompt';
@@ -78,10 +80,29 @@ function useShortcuts() {
   }, []);
 }
 
+/**
+ * Storage writes (IndexedDB via Dexie) run in click handlers that do not all catch
+ * errors. A full or blocked store must not fail silently, so any unhandled rejection is
+ * shown as a toast.
+ */
+function useUnhandledRejectionToast() {
+  useEffect(() => {
+    const onRejection = (e: PromiseRejectionEvent) => {
+      const r: unknown = e.reason;
+      const msg = r instanceof Error ? `${r.name}: ${r.message}` : String(r);
+      const storage = /Quota|Dexie|IndexedDB|DataError|ConstraintError|Abort/i.test(msg);
+      toast.error(storage ? `Could not save to browser storage. ${msg}` : `Error: ${msg}`);
+    };
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => window.removeEventListener('unhandledrejection', onRejection);
+  }, []);
+}
+
 export function App() {
   const mode = useApplyTheme();
   const route = useRoute();
   useShortcuts();
+  useUnhandledRejectionToast();
   const { ready, error } = useDatabaseReady();
   const { body, inspector } = page(route);
   return (
@@ -92,9 +113,11 @@ export function App() {
             {error}
           </p>
         ) : ready ? (
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
-            {body}
-          </Suspense>
+          <ErrorBoundary key={route}>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+              {body}
+            </Suspense>
+          </ErrorBoundary>
         ) : (
           <p className="text-sm text-muted-foreground">Preparing local database…</p>
         )}

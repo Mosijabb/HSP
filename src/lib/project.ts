@@ -1,9 +1,17 @@
 /**
  * Workspace save/load as a single JSON project file (spec §6.5, §7).
  */
-import { HSP_MAX } from '@/core';
 import { db, type HspDatabase } from './db';
 import type { WorkspaceSnapshot } from './types';
+import {
+  descriptorError,
+  DESCRIPTOR_KEYS,
+  isFiniteNumber,
+  isHSP,
+  isPlainObject,
+  isStringArray,
+  isTestRow,
+} from './validate';
 import { APP_VERSION } from './version';
 
 export const PROJECT_FORMAT = 'hsp-solvent-optimizer-project';
@@ -33,15 +41,86 @@ export async function snapshotWorkspace(database: HspDatabase = db): Promise<Wor
   };
 }
 
-function isHSP(v: unknown): boolean {
-  return (
-    Array.isArray(v) &&
-    v.length === 3 &&
-    v.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= HSP_MAX)
-  );
+const OPTIONAL_STRINGS = ['cas', 'class', 'source', 'notes'] as const;
+
+function checkSolvent(s: unknown, i: number): void {
+  const bad = (why: string) => new Error(`Solvent #${i + 1} is invalid (${why}).`);
+  if (!isPlainObject(s) || typeof s.id !== 'string' || !s.id || typeof s.name !== 'string') {
+    throw bad('needs id and name');
+  }
+  if (!isHSP(s.hsp)) throw bad('needs a valid HSP');
+  for (const k of ['flags', 'tags'] as const) {
+    if (s[k] !== undefined && !isStringArray(s[k])) throw bad(`${k} must be a list of text`);
+  }
+  for (const k of ['favorite', 'isDefault', 'crossChecked', 'modified'] as const) {
+    if (s[k] !== undefined && typeof s[k] !== 'boolean') throw bad(`${k} must be true/false`);
+  }
+  for (const k of OPTIONAL_STRINGS) {
+    if (s[k] !== undefined && typeof s[k] !== 'string') throw bad(`${k} must be text`);
+  }
+  for (const k of DESCRIPTOR_KEYS) {
+    const v = s[k];
+    if (v === undefined) continue;
+    const err = typeof v === 'number' ? descriptorError(k, v) : `${k} must be a number`;
+    if (err) throw bad(err);
+  }
+  s.flags ??= [];
+  s.tags ??= [];
+  s.favorite ??= false;
+  s.isDefault ??= false;
+  if (!isFiniteNumber(s.updatedAt)) s.updatedAt = Date.now();
 }
 
-/** Parses and validates a project file. Throws an Error with a readable message. */
+function checkMaterial(m: unknown, i: number): void {
+  const bad = (why: string) => new Error(`Material #${i + 1} is invalid (${why}).`);
+  if (!isPlainObject(m) || typeof m.id !== 'string' || !m.id || typeof m.name !== 'string') {
+    throw bad('needs id and name');
+  }
+  if (!isHSP(m.hsp)) throw bad('needs a valid HSP');
+  if (!isFiniteNumber(m.r0) || !(m.r0 > 0)) throw bad('needs R0 > 0');
+  if (m.tags !== undefined && !isStringArray(m.tags)) throw bad('tags must be a list of text');
+  for (const k of ['source', 'notes'] as const) {
+    if (m[k] !== undefined && typeof m[k] !== 'string') throw bad(`${k} must be text`);
+  }
+  if (m.fit !== undefined && !isPlainObject(m.fit)) throw bad('fit must be an object');
+  m.tags ??= [];
+  if (!isFiniteNumber(m.updatedAt)) m.updatedAt = Date.now();
+}
+
+function checkTestSet(t: unknown, i: number): void {
+  if (!isPlainObject(t) || typeof t.id !== 'string' || !t.id || !Array.isArray(t.rows)) {
+    throw new Error(`Test set #${i + 1} is invalid.`);
+  }
+  if (typeof t.name !== 'string') t.name = `Test set ${i + 1}`;
+  t.rows.forEach((r, j) => {
+    if (!isTestRow(r)) {
+      throw new Error(
+        `Test set "${String(t.name)}", row ${j + 1} is invalid (name, HSP and score 0–1 required).`,
+      );
+    }
+  });
+  if (!isFiniteNumber(t.updatedAt)) t.updatedAt = Date.now();
+}
+
+function checkPair(p: unknown, i: number): void {
+  if (
+    !isPlainObject(p) ||
+    typeof p.id !== 'string' ||
+    !p.id ||
+    typeof p.a !== 'string' ||
+    typeof p.b !== 'string'
+  ) {
+    throw new Error(`Immiscible pair #${i + 1} is invalid (needs id, a and b).`);
+  }
+}
+
+/**
+ * Parses and validates a project file. Throws an Error with a readable message.
+ * Every record is checked for the types the UI relies on, because a restored workspace
+ * persists in IndexedDB: a malformed record would otherwise break the app on every load.
+ * The `settings.ui` block is not checked here; it is sanitised when applied
+ * (see sanitizeUiState).
+ */
 export function parseProject(text: string): WorkspaceSnapshot {
   if (new TextEncoder().encode(text).length > MAX_PROJECT_BYTES) {
     throw new Error(`Project file is larger than ${MAX_PROJECT_BYTES / 1e6} MB.`);
@@ -52,45 +131,24 @@ export function parseProject(text: string): WorkspaceSnapshot {
   } catch {
     throw new Error('The file is not valid JSON.');
   }
-  const o = p as Partial<WorkspaceSnapshot>;
-  if (!o || o.format !== PROJECT_FORMAT)
+  if (!isPlainObject(p) || p.format !== PROJECT_FORMAT)
     throw new Error('Not an HSP Solvent Optimizer project file.');
-  if (o.schemaVersion !== 1)
-    throw new Error(`Unsupported project schema version ${String(o.schemaVersion)}.`);
+  if (p.schemaVersion !== 1)
+    throw new Error(`Unsupported project schema version ${String(p.schemaVersion)}.`);
   for (const k of ['solvents', 'materials', 'testSets', 'immisciblePairs'] as const) {
-    if (!Array.isArray(o[k])) throw new Error(`Project is missing the "${k}" list.`);
+    if (!Array.isArray(p[k])) throw new Error(`Project is missing the "${k}" list.`);
   }
-  o.solvents!.forEach((s, i) => {
-    if (typeof s?.id !== 'string' || typeof s.name !== 'string' || !isHSP(s.hsp)) {
-      throw new Error(`Solvent #${i + 1} is invalid (needs id, name and a valid HSP).`);
-    }
-    s.flags ??= [];
-    s.tags ??= [];
-    s.favorite ??= false;
-    s.isDefault ??= false;
-  });
-  o.materials!.forEach((m, i) => {
-    if (typeof m?.id !== 'string' || typeof m.name !== 'string' || !isHSP(m.hsp) || !(m.r0 > 0)) {
-      throw new Error(`Material #${i + 1} is invalid (needs id, name, HSP and R0 > 0).`);
-    }
-    m.tags ??= [];
-  });
-  o.testSets!.forEach((t, i) => {
-    if (typeof t?.id !== 'string' || !Array.isArray(t.rows))
-      throw new Error(`Test set #${i + 1} is invalid.`);
-    t.rows.forEach((r, j) => {
-      if (!isHSP(r.hsp) || !(r.score >= 0 && r.score <= 1)) {
-        throw new Error(
-          `Test set "${t.name}", row ${j + 1} is invalid (HSP and score 0–1 required).`,
-        );
-      }
-    });
-  });
-  if (o.settings !== undefined && (typeof o.settings !== 'object' || o.settings === null)) {
+  (p.solvents as unknown[]).forEach(checkSolvent);
+  (p.materials as unknown[]).forEach(checkMaterial);
+  (p.testSets as unknown[]).forEach(checkTestSet);
+  (p.immisciblePairs as unknown[]).forEach(checkPair);
+  if (p.settings !== undefined && !isPlainObject(p.settings)) {
     throw new Error('Project settings must be an object.');
   }
-  o.settings ??= {};
-  return o as WorkspaceSnapshot;
+  p.settings ??= {};
+  if (typeof p.savedAt !== 'string') p.savedAt = '';
+  if (typeof p.appVersion !== 'string') p.appVersion = '?';
+  return p as unknown as WorkspaceSnapshot;
 }
 
 /** Replaces the current workspace with a project (one transaction). */

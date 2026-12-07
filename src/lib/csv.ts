@@ -6,6 +6,7 @@
 import Papa from 'papaparse';
 import { HSP_MAX, type HSP } from '@/core';
 import type { MaterialRecord, SolventRecord, TestRow } from './types';
+import { descriptorError, lookup } from './validate';
 
 export const MAX_CSV_BYTES = 5_000_000;
 
@@ -13,6 +14,19 @@ export interface ImportResult<T> {
   rows: T[];
   errors: string[];
   warnings: string[];
+  /** Canonical column names found in the file's header. */
+  columns?: string[];
+}
+
+/** At most this many warnings are listed; the rest are summarised in one line. */
+export const MAX_WARNINGS = 20;
+
+function capWarnings(warnings: string[]): string[] {
+  if (warnings.length <= MAX_WARNINGS) return warnings;
+  return [
+    ...warnings.slice(0, MAX_WARNINGS),
+    `…and ${warnings.length - MAX_WARNINGS} more warnings.`,
+  ];
 }
 
 export const SOLVENT_COLUMNS = [
@@ -74,15 +88,19 @@ function canon(h: string): string {
     .trim()
     .toLowerCase()
     .replace(/[\s_\-.()/]|mpa|½|\^0\.5|°c|°/g, '');
-  return ALIASES[k] ?? h.trim();
+  return lookup(ALIASES, k) ?? h.trim();
 }
 
-function parse(text: string): { data: Record<string, string>[]; errors: string[] } {
+function parse(text: string): {
+  data: Record<string, string>[];
+  errors: string[];
+  columns: string[];
+} {
   if (new TextEncoder().encode(text).length > MAX_CSV_BYTES) {
-    return { data: [], errors: [`File is larger than ${MAX_CSV_BYTES / 1e6} MB.`] };
+    return { data: [], errors: [`File is larger than ${MAX_CSV_BYTES / 1e6} MB.`], columns: [] };
   }
   const body = text.replace(/^\uFEFF/, '');
-  if (body.trim() === '') return { data: [], errors: [] };
+  if (body.trim() === '') return { data: [], errors: [], columns: [] };
   const res = Papa.parse<Record<string, string>>(body, {
     header: true,
     skipEmptyLines: 'greedy',
@@ -92,7 +110,7 @@ function parse(text: string): { data: Record<string, string>[]; errors: string[]
   const errors = res.errors
     .filter((e) => e.code !== 'UndetectableDelimiter')
     .map((e) => `Row ${(e.row ?? 0) + 2}: ${e.message}`);
-  return { data: res.data, errors };
+  return { data: res.data, errors, columns: res.meta.fields ?? [] };
 }
 
 function num(
@@ -157,14 +175,14 @@ export function importSolventsCSV(
   makeId: () => string,
   now = Date.now(),
 ): ImportResult<SolventRecord> {
-  const { data, errors } = parse(text);
+  const { data, errors, columns } = parse(text);
   const warnings: string[] = [];
   if (errors.length || data.length === 0) {
     if (data.length === 0 && !errors.length) errors.push('The file has no data rows.');
-    return { rows: [], errors, warnings };
+    return { rows: [], errors, warnings, columns };
   }
   if (!requireColumns(data, ['name', 'dD', 'dP', 'dH'], errors))
-    return { rows: [], errors, warnings };
+    return { rows: [], errors, warnings, columns };
   const rows: SolventRecord[] = [];
   const seen = new Set<string>();
   data.forEach((r, i) => {
@@ -204,13 +222,50 @@ export function importSolventsCSV(
       'surfaceTension',
     ] as const) {
       const v = num(r[k], k, row, errors, false);
-      if (v !== undefined) rec[k] = v;
+      if (v === undefined) continue;
+      const bad = descriptorError(k, v);
+      if (bad) errors.push(`Row ${row}: ${bad}`);
+      else rec[k] = v;
     }
     if (r.source?.trim()) rec.source = r.source.trim();
     if (r.notes?.trim()) rec.notes = r.notes.trim();
     rows.push(rec);
   });
-  return { rows: errors.length ? [] : rows, errors, warnings };
+  return { rows: errors.length ? [] : rows, errors, warnings: capWarnings(warnings), columns };
+}
+
+/**
+ * Merges imported solvents into the library. A row whose name matches an existing
+ * solvent (case-insensitive) updates it in place: id, default status and favourite are
+ * kept, and a default row is marked modified. Flags and tags are replaced only when the
+ * file has that column, so re-importing a minimal `name,dD,dP,dH` file never strips hazard
+ * flags (which the optimizer uses to exclude solvents).
+ */
+export function mergeImportedSolvents(
+  existing: readonly SolventRecord[],
+  imported: readonly SolventRecord[],
+  columns: readonly string[],
+): { records: SolventRecord[]; replaced: number } {
+  const byName = new Map(existing.map((s) => [s.name.toLowerCase(), s]));
+  const hasFlags = columns.includes('flags');
+  const hasTags = columns.includes('tags');
+  let replaced = 0;
+  const records = imported.map((r) => {
+    const ex = byName.get(r.name.toLowerCase());
+    if (!ex) return r;
+    replaced++;
+    return {
+      ...ex,
+      ...r,
+      id: ex.id,
+      isDefault: ex.isDefault,
+      modified: ex.isDefault ? true : ex.modified,
+      favorite: ex.favorite,
+      flags: hasFlags ? r.flags : ex.flags,
+      tags: hasTags ? r.tags : ex.tags,
+    };
+  });
+  return { records, replaced };
 }
 
 /** Parses a materials CSV (name, dD, dP, dH, R0[, source, notes]). */
@@ -244,7 +299,7 @@ export function importMaterialsCSV(
     if (r.notes?.trim()) rec.notes = r.notes.trim();
     rows.push(rec);
   });
-  return { rows: errors.length ? [] : rows, errors, warnings };
+  return { rows: errors.length ? [] : rows, errors, warnings: capWarnings(warnings) };
 }
 
 const SCORE_WORDS: Record<string, number> = {
@@ -293,7 +348,7 @@ export function importTestsCSV(
       return;
     }
     const sRaw = (r.score ?? '').trim().toLowerCase();
-    let score: number | undefined = SCORE_WORDS[sRaw];
+    let score: number | undefined = lookup(SCORE_WORDS, sRaw);
     if (score === undefined) {
       const n = Number(sRaw.replace(',', '.'));
       if (sRaw !== '' && Number.isFinite(n) && n >= 0 && n <= 1) score = n;
@@ -316,7 +371,7 @@ export function importTestsCSV(
     if (lib) t.solventId = lib.id;
     rows.push(t);
   });
-  return { rows: errors.length ? [] : rows, errors, warnings };
+  return { rows: errors.length ? [] : rows, errors, warnings: capWarnings(warnings) };
 }
 
 /**

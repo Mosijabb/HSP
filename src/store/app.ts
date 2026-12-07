@@ -14,6 +14,7 @@ import type {
   SelectiveSummary,
 } from '@/core';
 import type { TestRow } from '@/lib/types';
+import { sanitizeUiState } from './sanitize';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 export type ColorBy = 'red' | 'class';
@@ -122,6 +123,12 @@ export const DEFAULT_MANUAL: ManualTarget = {
   r0: 7.5,
 };
 
+/** Applies the type-checked subset of the persisted state over the current state. */
+export function mergePersistedUi<S extends object>(persisted: unknown, current: S): S {
+  const { patch } = sanitizeUiState(persisted, DEFAULT_OPTIMIZE);
+  return { ...current, ...patch };
+}
+
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
@@ -179,10 +186,9 @@ export const useApp = create<AppState>()(
         fitSeed: s.fitSeed,
         opt: s.opt,
       }),
-      merge: (persisted, current) => {
-        const p = persisted as Partial<AppState>;
-        return { ...current, ...p, opt: { ...DEFAULT_OPTIMIZE, ...(p?.opt ?? {}) } };
-      },
+      // localStorage is outside our control (older versions, manual edits, a project file
+      // applied earlier), so every persisted field is type-checked before use.
+      merge: mergePersistedUi,
     },
   ),
 );

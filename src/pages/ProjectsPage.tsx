@@ -14,6 +14,7 @@ import { parseProject, projectFileName, restoreWorkspace, snapshotWorkspace } fr
 import type { WorkspaceSnapshot } from '@/lib/types';
 import { ReportButton } from '@/report/ReportButton';
 import { DEFAULT_OPTIMIZE, useApp } from '@/store/app';
+import { sanitizeUiState } from '@/store/sanitize';
 
 const UI_KEYS = [
   'target',
@@ -36,13 +37,15 @@ function withUi(snap: WorkspaceSnapshot): WorkspaceSnapshot {
   return { ...snap, settings: { ...snap.settings, ui } };
 }
 
-async function applySnapshot(snap: WorkspaceSnapshot) {
+/**
+ * Restores a workspace and the UI state stored with it. The `ui` block comes from a file,
+ * so it is sanitised field by field; invalid fields keep their current value.
+ * @returns the UI keys that were ignored because they were malformed.
+ */
+async function applySnapshot(snap: WorkspaceSnapshot): Promise<string[]> {
   await restoreWorkspace(snap);
-  const ui = snap.settings.ui as Record<string, unknown> | undefined;
-  if (ui && typeof ui === 'object') {
-    const patch: Record<string, unknown> = {};
-    for (const k of UI_KEYS) if (k in ui) patch[k] = ui[k];
-    if (patch.opt) patch.opt = { ...DEFAULT_OPTIMIZE, ...(patch.opt as object) };
+  const { patch, dropped } = sanitizeUiState(snap.settings.ui, DEFAULT_OPTIMIZE, UI_KEYS);
+  if (Object.keys(patch).length || dropped.length) {
     useApp.setState({
       ...patch,
       fitResult: null,
@@ -52,6 +55,7 @@ async function applySnapshot(snap: WorkspaceSnapshot) {
       selectedId: null,
     });
   }
+  return dropped;
 }
 
 export function ProjectsPage() {
@@ -61,16 +65,22 @@ export function ProjectsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const saveInBrowser = async () => {
-    const snap = withUi(await snapshotWorkspace());
     const label = name.trim() || `Project ${new Date().toLocaleString()}`;
-    await db.projects.put({
-      id: `p:${Date.now().toString(36)}`,
-      name: label,
-      savedAt: Date.now(),
-      data: snap,
-    });
-    setName('');
-    toast.success(`Saved "${label}" in this browser.`);
+    try {
+      const snap = withUi(await snapshotWorkspace());
+      await db.projects.put({
+        id: `p:${Date.now().toString(36)}`,
+        name: label,
+        savedAt: Date.now(),
+        data: snap,
+      });
+      setName('');
+      toast.success(`Saved "${label}" in this browser.`);
+    } catch (e) {
+      toast.error(
+        `Could not save in this browser (storage full or blocked?). Download the file instead. ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
   };
 
   const exportFile = async (label = name.trim() || 'workspace') => {
@@ -141,9 +151,17 @@ export function ProjectsPage() {
             <Button
               size="sm"
               onClick={async () => {
-                await applySnapshot(pending.snap);
-                toast.success(`Loaded ${pending.label}.`);
-                setPending(null);
+                try {
+                  const dropped = await applySnapshot(pending.snap);
+                  toast.success(`Loaded ${pending.label}.`);
+                  if (dropped.length)
+                    toast.warning(`Ignored invalid view settings: ${dropped.join(', ')}.`);
+                  setPending(null);
+                } catch (e) {
+                  toast.error(
+                    `Could not load the project; the workspace was not changed. ${e instanceof Error ? e.message : String(e)}`,
+                  );
+                }
               }}
             >
               Replace workspace

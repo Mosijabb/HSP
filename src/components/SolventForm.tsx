@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { FLAG_DEFINITIONS } from '@/lib/defaultData';
 import type { SolventRecord } from '@/lib/types';
+import { DESCRIPTOR_RANGES } from '@/lib/validate';
 
 type NumKey =
   | 'molarVolume'
@@ -20,18 +21,20 @@ type NumKey =
   | 'nfpaHealth'
   | 'cost';
 
-const OPTIONAL: { key: NumKey; label: string; unit: string; min?: number; max?: number }[] = [
-  { key: 'molarVolume', label: 'Molar volume', unit: 'cm³/mol', min: 1, max: 5000 },
-  { key: 'boilingPoint', label: 'Boiling point', unit: '°C', min: -200, max: 600 },
-  { key: 'vaporPressure', label: 'Vapour pressure', unit: 'kPa', min: 0, max: 1e4 },
-  { key: 'density', label: 'Density', unit: 'g/cm³', min: 0.1, max: 25 },
-  { key: 'viscosity', label: 'Viscosity', unit: 'mPa·s', min: 0, max: 1e6 },
-  { key: 'surfaceTension', label: 'Surface tension', unit: 'mN/m', min: 0, max: 1000 },
-  { key: 'evaporationRate', label: 'Evap. rate (n-BuAc = 1)', unit: '–', min: 0, max: 100 },
-  { key: 'thermalExpansion', label: 'Expansion coeff. α', unit: '1/K', min: 0, max: 0.1 },
-  { key: 'nfpaHealth', label: 'NFPA health', unit: '0–4', min: 0, max: 4 },
-  { key: 'cost', label: 'Relative cost', unit: 'per volume', min: 0, max: 1e9 },
+const OPTIONAL_FIELDS: { key: NumKey; label: string; unit: string }[] = [
+  { key: 'molarVolume', label: 'Molar volume', unit: 'cm³/mol' },
+  { key: 'boilingPoint', label: 'Boiling point', unit: '°C' },
+  { key: 'vaporPressure', label: 'Vapour pressure', unit: 'kPa' },
+  { key: 'density', label: 'Density', unit: 'g/cm³' },
+  { key: 'viscosity', label: 'Viscosity', unit: 'mPa·s' },
+  { key: 'surfaceTension', label: 'Surface tension', unit: 'mN/m' },
+  { key: 'evaporationRate', label: 'Evap. rate (n-BuAc = 1)', unit: '–' },
+  { key: 'thermalExpansion', label: 'Expansion coeff. α', unit: '1/K' },
+  { key: 'nfpaHealth', label: 'NFPA health', unit: '0–4' },
+  { key: 'cost', label: 'Relative cost', unit: 'per volume' },
 ];
+/** Ranges are shared with CSV and project-file validation (src/lib/validate.ts). */
+const OPTIONAL = OPTIONAL_FIELDS.map((o) => ({ ...o, ...DESCRIPTOR_RANGES[o.key] }));
 
 interface Props {
   initial: SolventRecord;

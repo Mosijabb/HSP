@@ -23,6 +23,7 @@ import {
   exportSolventsCSV,
   importMaterialsCSV,
   importSolventsCSV,
+  mergeImportedSolvents,
   TEMPLATES,
 } from '@/lib/csv';
 import { db, deleteSolvents, newId, resetSolventsToDefaults, saveSolvent } from '@/lib/db';
@@ -111,23 +112,11 @@ function SolventsTab() {
         );
         return;
       }
-      const names = new Map(solvents.map((s) => [s.name.toLowerCase(), s]));
-      let replaced = 0;
-      const recs = res.rows.map((r) => {
-        const ex = names.get(r.name.toLowerCase());
-        if (ex) {
-          replaced++;
-          return {
-            ...ex,
-            ...r,
-            id: ex.id,
-            isDefault: ex.isDefault,
-            modified: ex.isDefault ? true : ex.modified,
-            favorite: ex.favorite,
-          };
-        }
-        return r;
-      });
+      const { records: recs, replaced } = mergeImportedSolvents(
+        solvents,
+        res.rows,
+        res.columns ?? [],
+      );
       await db.solvents.bulkPut(recs);
       toast.success(`Imported ${recs.length} solvents (${replaced} updated by name).`);
       res.warnings.forEach((w) => toast.warning(w));

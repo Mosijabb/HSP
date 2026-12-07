@@ -1,6 +1,6 @@
 # HSP Solvent Optimizer: build report
 
-**Date:** 2026-12-07 · **Version:** 3.0.0 · **Repository:** `/home/mosi/HSP`, 9 commits on `main`, one per build step.
+**Date:** 2026-12-07 · **Version:** 3.0.0 · **Repository:** `/home/mosi/projects/HSP` (moved from `/home/mosi/HSP`), 9 commits on `main`, one per build step.
 
 This report covers what was found, what was built, how it was verified, the decisions
 taken, and what is still open.
