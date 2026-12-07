@@ -40,7 +40,7 @@ const BIBTEX = `@article{Jabbari2018HSP,
 
 export function AboutPage() {
   return (
-    <article className="prose-sm flex max-w-3xl flex-col gap-6 text-sm leading-relaxed">
+    <article className="panel prose-sm flex max-w-3xl flex-col gap-6 p-6 text-sm leading-relaxed md:p-8">
       <section>
         <h2 className="text-lg font-semibold">
           {APP_NAME} <span className="font-normal text-muted-foreground">v{APP_VERSION}</span>

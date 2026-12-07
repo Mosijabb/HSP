@@ -4,7 +4,7 @@
  * and the experimental evaporation path.
  */
 import { useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Atom, RotateCcw } from 'lucide-react';
 import {
   classifyRED,
   evaporationPath,
@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { ChartCard } from '@/components/ChartCard';
+import { Scene3DControls } from '@/components/Scene3DControls';
 import { NumberField } from '@/components/NumberField';
 import { BinaryRedChart, EvaporationChart, TernaryChart } from '@/charts/BlendCharts';
 import { RED_LABEL, type ChartTokens } from '@/charts/colors';
@@ -94,10 +95,7 @@ export function BlendExplorer({
   );
 
   return (
-    <section
-      aria-label="Blend explorer"
-      className="flex flex-col gap-4 rounded-lg border bg-card p-3"
-    >
+    <section aria-label="Blend explorer" className="flex flex-col gap-4 panel p-4">
       <header className="flex flex-wrap items-baseline gap-2">
         <h2 className="text-sm font-semibold">Blend explorer</h2>
         <span className="text-sm text-muted-foreground">{names.join(' + ')}</span>
@@ -152,7 +150,10 @@ export function BlendExplorer({
         </div>
         <div>
           <ChartCard
-            bodyClassName="h-96"
+            bodyClassName="h-[26rem] p-0"
+            icon={<Atom />}
+            controls={(gd) => <Scene3DControls gd={gd} />}
+            expandable
             title="Blend in Hansen space"
             subtitle="Moves live with the sliders"
             filename="blend_3d"

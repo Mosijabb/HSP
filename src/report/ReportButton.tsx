@@ -132,7 +132,7 @@ export function ReportButton({ size = 'sm' }: { size?: 'sm' | 'default' }) {
       {rendering ? (
         <ReportCharts
           points={rendering.points}
-          sphere={{ name: target.name, center: target.center, r0: target.r0, color: '#5c6b7a' }}
+          sphere={{ name: target.name, center: target.center, r0: target.r0, color: '#0e7490' }}
           scaled={s.scaledView}
           topN={20}
           onReady={onReady}

@@ -17,7 +17,7 @@ export function TargetPicker({ materials }: { materials: MaterialRecord[] }) {
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <div className="w-56">
+      <div className="w-52">
         <NativeSelect
           label="Material / target sphere"
           value={value}
@@ -40,7 +40,7 @@ export function TargetPicker({ materials }: { materials: MaterialRecord[] }) {
       </div>
       {value === '__manual' ? (
         <>
-          <div className="flex w-40 flex-col gap-1">
+          <div className="flex w-36 flex-col gap-1">
             <Label htmlFor="manual-name" className="text-xs text-muted-foreground">
               Name
             </Label>
@@ -54,7 +54,7 @@ export function TargetPicker({ materials }: { materials: MaterialRecord[] }) {
           {(['δD', 'δP', 'δH'] as const).map((l, k) => (
             <NumberField
               key={l}
-              className="w-24"
+              className="w-[5.5rem]"
               label={l}
               unit="MPa½"
               min={0}
@@ -68,7 +68,7 @@ export function TargetPicker({ materials }: { materials: MaterialRecord[] }) {
             />
           ))}
           <NumberField
-            className="w-24"
+            className="w-[5.5rem]"
             label="R0"
             unit="MPa½"
             gt={0}

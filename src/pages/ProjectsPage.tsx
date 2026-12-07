@@ -101,7 +101,7 @@ export function ProjectsPage() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      <section aria-label="Save workspace" className="rounded-lg border bg-card p-3">
+      <section aria-label="Save workspace" className="panel p-4">
         <h2 className="mb-1 text-sm font-semibold">Save the current workspace</h2>
         <p className="mb-3 text-xs text-muted-foreground">
           A workspace holds every solvent (including your edits), material, test set and immiscible
@@ -173,7 +173,7 @@ export function ProjectsPage() {
         </section>
       ) : null}
 
-      <section aria-label="Saved projects" className="rounded-lg border bg-card">
+      <section aria-label="Saved projects" className="panel">
         <h2 className="border-b px-3 py-2 text-sm font-semibold">Saved in this browser</h2>
         {!projects?.length ? (
           <p className="p-4 text-sm text-muted-foreground">No saved projects yet.</p>
@@ -221,7 +221,7 @@ export function ProjectsPage() {
         )}
       </section>
 
-      <section aria-label="Report" className="rounded-lg border bg-card p-3">
+      <section aria-label="Report" className="panel p-4">
         <h2 className="mb-1 text-sm font-semibold">PDF report</h2>
         <p className="mb-3 text-xs text-muted-foreground">
           A one-page-per-section summary of the current Explore target. It contains the material,

@@ -4,7 +4,17 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, Pencil, Plus, RotateCcw, Star, Telescope, Trash2, Upload } from 'lucide-react';
+import {
+  Download,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Star,
+  Telescope,
+  Trash2,
+  TriangleAlert,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { HSP_MAX } from '@/core';
 import { NumberField } from '@/components/NumberField';
@@ -129,7 +139,8 @@ function SolventsTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Alert>
+      <Alert className="border-amber-300/70 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100 [&_[data-slot=alert-description]]:text-amber-900 dark:[&_[data-slot=alert-description]]:text-amber-200/90">
+        <TriangleAlert aria-hidden />
         <AlertTitle>Default database: verify values before publication use</AlertTitle>
         <AlertDescription className="text-xs">{DEFAULT_DB_NOTICE}</AlertDescription>
       </Alert>
@@ -235,7 +246,7 @@ function SolventsTab() {
           onCancel={() => setEditing(null)}
         />
       ) : null}
-      <div className="max-h-[36rem] overflow-auto rounded-lg border bg-card">
+      <div className="max-h-[36rem] overflow-auto panel">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-card text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
             <tr>
@@ -469,7 +480,7 @@ function MaterialsTab() {
           No materials yet. Add one, import a CSV, or save a fitted sphere.
         </div>
       ) : (
-        <div className="overflow-auto rounded-lg border bg-card">
+        <div className="overflow-auto panel">
           <table className="w-full text-sm">
             <thead className="bg-card text-xs text-muted-foreground">
               <tr>
@@ -572,7 +583,7 @@ function MaterialForm({
   const invalid = !m.name.trim() || dup;
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg border bg-card p-3"
+      className="flex flex-col gap-3 panel p-4"
       aria-label="Material"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -695,7 +706,7 @@ function PairsTab() {
           <Plus className="size-4" aria-hidden /> Add pair
         </Button>
       </div>
-      <ul className="divide-y rounded-lg border bg-card">
+      <ul className="divide-y panel">
         {pairs.map((p) => (
           <li key={p.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
             <span className="flex-1">

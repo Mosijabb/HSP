@@ -26,7 +26,14 @@ await shot('light', 'explore-light', async (p) => {
 });
 await shot('dark', 'explore-dark', async (p) => {
   await p.goto(`${base}/#/explore`, { waitUntil: 'networkidle' });
-  await p.locator('main').evaluate((m) => m.scrollTo(0, 560));
+  // scroll the 3-D Hansen space to the top of the viewport
+  await p.locator('main').evaluate((m) => {
+    const card = m.querySelector('section[aria-label="Hansen space (3-D)"]');
+    m.scrollTo(
+      0,
+      card ? card.getBoundingClientRect().top - m.getBoundingClientRect().top - 16 : 560,
+    );
+  });
   await p.waitForTimeout(3000);
 });
 await shot('light', 'fit', async (p) => {

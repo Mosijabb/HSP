@@ -11,6 +11,9 @@
  *
  * Identity is never colour-only: RED classes also have symbols, and every chart has a
  * table view.
+ *
+ * Neutrals (surface, ink, grid, walls) follow the app's slate-tinted theme; the sphere uses
+ * the brand cyan so it reads apart from the blue "good" points it contains.
  */
 import type { REDClass } from '@/core';
 
@@ -22,6 +25,8 @@ export interface ChartTokens {
   inkSecondary: string;
   grid: string;
   axis: string;
+  /** Back-plane fill of the 3-D scene (gives depth). */
+  wall: string;
   red: Record<REDClass, string>;
   /** Diverging colour scale for continuous RED (0 → 2, gray at RED = 1). */
   redScale: [number, string][];
@@ -34,10 +39,11 @@ export interface ChartTokens {
 
 const LIGHT: ChartTokens = {
   surface: '#ffffff',
-  ink: '#191919',
-  inkSecondary: '#666666',
-  grid: '#e7e7e7',
-  axis: '#c2c2c2',
+  ink: '#0f172a',
+  inkSecondary: '#556072',
+  grid: '#dfe5ee',
+  axis: '#b8c2cf',
+  wall: '#f3f6fa',
   red: { good: '#257de0', borderline: '#f2a600', poor: '#c43c8a' },
   redScale: [
     [0, '#0f4a96'],
@@ -48,17 +54,18 @@ const LIGHT: ChartTokens = {
   ],
   compare: { a: '#257de0', b: '#f47230', both: '#00b894', none: '#b5b5b5', c: '#6a4ce2' },
   blend: '#6a4ce2',
-  target: '#191919',
-  sphere: '#5c6b7a',
-  highlight: '#191919',
+  target: '#0f172a',
+  sphere: '#0e7490',
+  highlight: '#0f172a',
 };
 
 const DARK: ChartTokens = {
-  surface: '#191919',
-  ink: '#efefef',
-  inkSecondary: '#9c9c9c',
-  grid: '#303030',
-  axis: '#474747',
+  surface: '#111a2b',
+  ink: '#e6edf5',
+  inkSecondary: '#9aa8bb',
+  grid: '#223049',
+  axis: '#3a4a64',
+  wall: '#0d1626',
   red: { good: '#338ced', borderline: '#d28e05', poor: '#e24d8b' },
   redScale: [
     [0, '#84b9f3'],
@@ -69,8 +76,8 @@ const DARK: ChartTokens = {
   ],
   compare: { a: '#338ced', b: '#e76624', both: '#00a888', none: '#5e5e5e', c: '#9887ef' },
   blend: '#9887ef',
-  target: '#efefef',
-  sphere: '#9fb0c2',
+  target: '#e6edf5',
+  sphere: '#22b8cf',
   highlight: '#ffffff',
 };
 

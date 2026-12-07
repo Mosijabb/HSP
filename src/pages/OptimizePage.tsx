@@ -170,10 +170,7 @@ export function OptimizePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section
-        aria-label="Optimization setup"
-        className="chrome flex flex-col gap-3 rounded-lg border bg-card p-3"
-      >
+      <section aria-label="Optimization setup" className="chrome flex flex-col gap-3 panel p-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-sm font-semibold">Mode</h2>
           <div
@@ -255,7 +252,7 @@ export function OptimizePage() {
       </section>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <section aria-label="Candidate pool" className="chrome rounded-lg border bg-card p-3">
+        <section aria-label="Candidate pool" className="chrome panel p-4">
           <h2 className="mb-2 text-sm font-semibold">Candidate pool</h2>
           <CandidatePool
             solvents={solvents}
@@ -265,10 +262,7 @@ export function OptimizePage() {
             counts={o.counts}
           />
         </section>
-        <section
-          aria-label="Constraints"
-          className="chrome flex flex-col gap-3 rounded-lg border bg-card p-3"
-        >
+        <section aria-label="Constraints" className="chrome flex flex-col gap-3 panel p-4">
           <h2 className="text-sm font-semibold">Constraints</h2>
           <fieldset className="flex flex-wrap items-center gap-3">
             <legend className="mb-1 text-xs text-muted-foreground">Components per blend</legend>
@@ -592,7 +586,7 @@ function BlendResultsTable({
       ),
     );
   return (
-    <section aria-label="Blend results" className="rounded-lg border bg-card">
+    <section aria-label="Blend results" className="panel">
       <header className="chrome flex flex-wrap items-center gap-3 border-b px-3 py-2">
         <h2 className="text-sm font-semibold">Results: {res.targetName}</h2>
         <span className="text-xs text-muted-foreground">
@@ -786,7 +780,7 @@ function SelectiveTable() {
       ),
     );
   return (
-    <section aria-label="Target-set results" className="rounded-lg border bg-card">
+    <section aria-label="Target-set results" className="panel">
       <header className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
         <h2 className="text-sm font-semibold">Target-set results</h2>
         <span className="text-xs text-muted-foreground">

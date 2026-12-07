@@ -36,18 +36,42 @@ export async function chartToDataURL(gd: HTMLElement, width = 1000, height = 650
   return plotlyRef.toImage(gd as PlotlyHTMLElement, { format: 'png', width, height, scale: 2 });
 }
 
+/** Plotly gets the app's own (self-hosted) typeface, with system fallbacks for exports. */
+export const CHART_FONT =
+  '"Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/** Applies a layout update (e.g. a camera move) to a rendered chart. */
+export function relayoutChart(gd: HTMLElement, update: Record<string, unknown>): void {
+  if (!plotlyRef) return;
+  void plotlyRef.relayout(gd as PlotlyHTMLElement, update as Partial<Layout>);
+}
+
+let webgl: boolean | null = null;
+/** True when the browser can create a WebGL context (needed for the 3-D charts). */
+export function hasWebGL(): boolean {
+  if (webgl !== null) return webgl;
+  try {
+    const c = document.createElement('canvas');
+    webgl = !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+  } catch {
+    webgl = false;
+  }
+  return webgl;
+}
+
 export function baseLayout(t: ChartTokens, publication: boolean): Partial<Layout> {
   const size = publication ? 16 : 12;
   return {
     paper_bgcolor: t.surface,
     plot_bgcolor: t.surface,
-    font: {
-      family: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-      size,
-      color: t.ink,
-    },
+    font: { family: CHART_FONT, size, color: t.ink },
     margin: { l: 56, r: 16, t: 24, b: 48 },
-    hoverlabel: { bgcolor: t.surface, bordercolor: t.axis, font: { color: t.ink, size: 12 } },
+    hoverlabel: {
+      bgcolor: t.surface,
+      bordercolor: t.axis,
+      font: { family: CHART_FONT, color: t.ink, size: 12 },
+      align: 'left',
+    },
     legend: { font: { color: t.inkSecondary, size: size - 1 }, bgcolor: 'rgba(0,0,0,0)' },
     colorway: [t.red.good, t.red.poor, t.red.borderline],
   };

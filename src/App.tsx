@@ -27,6 +27,15 @@ const TITLES: Record<Route, string> = {
   about: 'About',
 };
 
+const DESCRIPTIONS: Record<Route, string> = {
+  explore: 'Solvents in 3-D Hansen space against a target solubility sphere',
+  fit: 'Find the sphere that best separates good and bad solvents from your tests',
+  optimize: 'Search single solvents and exact blends that match a target',
+  library: 'Solvent and material database, stored in this browser',
+  projects: 'Save, load and share complete workspaces',
+  about: 'Formulas, references, limitations and how to cite',
+};
+
 function ExploreInspector() {
   const solvents = useSolvents();
   const materials = useMaterials();
@@ -39,11 +48,16 @@ function ExploreInspector() {
       {selected ? (
         <SolventDetails solvent={selected} target={target} onClose={() => select(null)} />
       ) : (
-        <p className="text-xs text-muted-foreground">
-          Click a point or a table row to see a solvent's details.
-        </p>
+        <div className="rounded-lg border border-dashed p-4 text-center">
+          <p className="text-sm font-medium">No solvent selected</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Click a point in a chart or a row in the ranking to see its details here.
+          </p>
+        </div>
       )}
-      <DisplaySettings />
+      <div className="border-t pt-5">
+        <DisplaySettings />
+      </div>
     </div>
   );
 }
@@ -107,7 +121,12 @@ export function App() {
   const { body, inspector } = page(route);
   return (
     <TooltipProvider>
-      <AppShell route={route} title={TITLES[route]} inspector={inspector}>
+      <AppShell
+        route={route}
+        title={TITLES[route]}
+        description={DESCRIPTIONS[route]}
+        inspector={inspector}
+      >
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}

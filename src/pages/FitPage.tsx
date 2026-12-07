@@ -4,7 +4,18 @@
  * convergence trace) and save the result as a material (spec §6.2, §5.6).
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Download, FlaskConical, Play, Plus, Save, Square, Trash2, Upload } from 'lucide-react';
+import {
+  Activity,
+  Atom,
+  Download,
+  FlaskConical,
+  Play,
+  Plus,
+  Save,
+  Square,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   DEFAULT_FIT_BOUNDS,
@@ -14,6 +25,7 @@ import {
   type REDClass,
 } from '@/core';
 import { ChartCard, EmptyState } from '@/components/ChartCard';
+import { Scene3DControls } from '@/components/Scene3DControls';
 import { NativeSelect } from '@/components/NativeSelect';
 import { NumberField } from '@/components/NumberField';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -182,9 +194,19 @@ export function FitPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section aria-label="Test data" className="chrome rounded-lg border bg-card">
+      <section aria-label="Test data" className="chrome panel">
         <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          <h2 className="text-sm font-semibold">1 · Test data</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <span
+              aria-hidden
+              className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground"
+            >
+              1
+            </span>
+            <span>
+              <span className="sr-only">Step 1: </span>Test data
+            </span>
+          </h2>
           <Input
             aria-label="Test set name"
             className="h-8 w-56 text-sm"
@@ -377,8 +399,18 @@ export function FitPage() {
         </p>
       </section>
 
-      <section aria-label="Fit settings" className="chrome rounded-lg border bg-card p-3">
-        <h2 className="mb-2 text-sm font-semibold">2 · Fit</h2>
+      <section aria-label="Fit settings" className="chrome panel p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <span
+            aria-hidden
+            className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground"
+          >
+            2
+          </span>
+          <span>
+            <span className="sr-only">Step 2: </span>Fit
+          </span>
+        </h2>
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-80">
             <NativeSelect
@@ -529,8 +561,18 @@ function FitResults({
 
   return (
     <section aria-label="Fit results" className="flex flex-col gap-4">
-      <div className="rounded-lg border bg-card p-3">
-        <h2 className="mb-2 text-sm font-semibold">3 · Result</h2>
+      <div className="panel p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <span
+            aria-hidden
+            className="grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground"
+          >
+            3
+          </span>
+          <span>
+            <span className="sr-only">Step 3: </span>Result
+          </span>
+        </h2>
         <dl
           className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7"
           data-testid="fit-summary"
@@ -579,10 +621,13 @@ function FitResults({
           </Button>
         </div>
       </div>
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-4">
         <ChartCard
-          className="xl:col-span-2"
-          bodyClassName="h-[28rem]"
+          className="shadow-raised"
+          bodyClassName="h-[clamp(26rem,calc(100dvh-18rem),42rem)] p-0"
+          icon={<Atom />}
+          controls={(gd) => <Scene3DControls gd={gd} />}
+          expandable
           title="Fitted sphere vs test data"
           subtitle="Squares mark misclassified solvents"
           filename="fit_sphere"
@@ -608,7 +653,8 @@ function FitResults({
           )}
         </ChartCard>
         <ChartCard
-          bodyClassName="h-[28rem]"
+          bodyClassName="h-[20rem]"
+          icon={<Activity />}
           title="Convergence"
           subtitle="Best value per generation"
           filename="fit_convergence"
@@ -651,7 +697,7 @@ function FitPointTable({ fit }: { fit: FitResult }) {
       ),
     );
   return (
-    <section aria-label="Misclassified solvents" className="rounded-lg border bg-card">
+    <section aria-label="Misclassified solvents" className="panel">
       <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
         <h2 className="text-sm font-semibold">
           {all ? 'All tested solvents' : `Misclassified solvents (${fit.misclassified.length})`}

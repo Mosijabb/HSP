@@ -153,10 +153,7 @@ export function RankingTable({
   };
 
   return (
-    <section
-      aria-label="Solvent ranking"
-      className="flex min-h-0 flex-col rounded-lg border bg-card"
-    >
+    <section aria-label="Solvent ranking" className="flex min-h-0 flex-col panel">
       <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2 chrome">
         <h2 className="text-sm font-semibold">Ranking — {targetName}</h2>
         <span className="text-xs text-muted-foreground">

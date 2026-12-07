@@ -62,7 +62,7 @@ export function SolventDetails({
           <X className="size-4" aria-hidden />
         </Button>
       </div>
-      <dl className="grid grid-cols-3 gap-2 rounded-md border p-2 text-center">
+      <dl className="grid grid-cols-3 gap-2 rounded-lg bg-muted/70 p-2.5 text-center">
         {(['δD', 'δP', 'δH'] as const).map((l, k) => (
           <div key={l}>
             <dt className="text-xs text-muted-foreground">{l}</dt>
@@ -70,7 +70,7 @@ export function SolventDetails({
           </div>
         ))}
       </dl>
-      <div className="rounded-md border p-2 text-sm">
+      <div className="rounded-lg border p-2.5 text-sm">
         <p className="text-xs text-muted-foreground">Relative to {target.name}</p>
         <p className="font-mono tabular-nums">
           Ra {ra.toFixed(2)} MPa½ · RED {red.toFixed(3)}
@@ -135,7 +135,7 @@ export function DisplaySettings({ showColorBy = true }: { showColorBy?: boolean 
   const s = useApp();
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold">Display</h2>
+      <h2 className="eyebrow">Display</h2>
       {showColorBy ? (
         <NativeSelect
           label="Colour points by"

@@ -127,7 +127,7 @@ export function SolventForm({ initial, existingNames, onSave, onCancel }: Props)
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg border bg-card p-3"
+      className="flex flex-col gap-3 panel p-4"
       onSubmit={(ev) => {
         ev.preventDefault();
         submit();

@@ -4,14 +4,19 @@
  * symbol). The solubility sphere is a semi-transparent mesh: a true sphere in Ra-scaled
  * axes (2δD), an ellipsoid with δD semi-axis R0/2 in plain axes. Optional overlays:
  * blends with tie-lines to their components, and several material spheres (compare mode).
+ *
+ * Plotly's 3-D scenes need WebGL. Where the browser has none (hardware acceleration off,
+ * blocklisted GPU), an SVG renderer draws the same scene instead (HansenSpaceSVG).
  */
 import { memo, useMemo } from 'react';
 import type { Data, Layout } from 'plotly.js';
 import type { BlendResult, HSP, REDClass, Sphere } from '@/core';
 import { RED_LABEL, RED_SCALE_MAX, RED_SYMBOL_3D, type ChartTokens } from './colors';
+import { CAMERA_PRESETS } from './camera';
 import { axisTitle, plotCoords, sphereMesh, sphereRings } from './geometry';
+import { HansenSpaceSVG } from './HansenSpaceSVG';
 import { ThemedPlot } from './Plot';
-import { baseLayout, escapeHtml, type PlotEvent } from './plotUtils';
+import { baseLayout, CHART_FONT, escapeHtml, hasWebGL, type PlotEvent } from './plotUtils';
 
 export interface PointDatum {
   id: string;
@@ -35,7 +40,7 @@ export interface GroupStyle {
   color: string;
 }
 
-interface Props {
+export interface HansenSpaceProps {
   points: PointDatum[];
   spheres: SphereOverlay[];
   scaled: boolean;
@@ -61,9 +66,12 @@ interface Props {
 const fmt = (v: number) => v.toFixed(2);
 
 function hoverText(p: PointDatum): string {
-  const red = p.red === undefined ? '' : `<br>RED ${p.red.toFixed(3)}`;
+  const red = p.red === undefined ? '' : ` · RED <b>${p.red.toFixed(3)}</b>`;
   return `<b>${escapeHtml(p.name)}</b><br>δD ${fmt(p.hsp[0])} · δP ${fmt(p.hsp[1])} · δH ${fmt(p.hsp[2])}<br>Ra ${p.ra.toFixed(2)} MPa½${red}`;
 }
+
+/** Faint copies of the points on the δH floor: a depth cue for the 3-D cloud. */
+const FLOOR_SHADOW = { z: { show: true, opacity: 0.16, scale: 0.75 } };
 
 function pointTrace(
   pts: PointDatum[],
@@ -84,7 +92,12 @@ function pointTrace(
   } as Data;
 }
 
-function HansenSpace3DImpl(props: Props) {
+function HansenSpace3DImpl(props: HansenSpaceProps) {
+  if (!hasWebGL()) return <HansenSpaceSVG {...props} />;
+  return <HansenSpaceWebGL {...props} />;
+}
+
+function HansenSpaceWebGL(props: HansenSpaceProps) {
   const { points, spheres, scaled, colorBy, tokens: t, publication } = props;
 
   const staticTraces = useMemo(() => {
@@ -101,14 +114,16 @@ function HansenSpace3DImpl(props: Props) {
         name: `${s.name} sphere`,
         showlegend: false,
         flatshading: false,
-        lighting: { ambient: 0.85, diffuse: 0.3, specular: 0.05 },
+        lighting: { ambient: 0.62, diffuse: 0.55, specular: 0.35, roughness: 0.45, fresnel: 0.4 },
+        lightposition: { x: 1000, y: 600, z: 2000 },
       } as Data);
       const r = sphereRings(s.center, s.r0, scaled);
       traces.push({
         type: 'scatter3d',
         mode: 'lines',
         ...r,
-        line: { color: s.color, width: 2 },
+        line: { color: s.color, width: 3 },
+        opacity: 0.85,
         hoverinfo: 'skip',
         name: `${s.name} (R0 ${s.r0.toFixed(2)})`,
         showlegend: true,
@@ -120,7 +135,7 @@ function HansenSpace3DImpl(props: Props) {
         x: [cc[0]],
         y: [cc[1]],
         z: [cc[2]],
-        marker: { symbol: 'cross', size: 7, color: s.color },
+        marker: { symbol: 'cross', size: 9, color: s.color },
         name: `${s.name} centre`,
         showlegend: false,
         hovertemplate: `<b>${escapeHtml(s.name)}</b> centre<br>δD ${fmt(s.center[0])} · δP ${fmt(s.center[1])} · δH ${fmt(s.center[2])}<br>R0 ${s.r0.toFixed(2)}<extra></extra>`,
@@ -133,8 +148,9 @@ function HansenSpace3DImpl(props: Props) {
         pointTrace(points, scaled, {
           name: 'Solvents (RED)',
           showlegend: false,
+          ...(publication ? {} : { projection: FLOOR_SHADOW }),
           marker: {
-            size: points.map((p) => (p.cls === 'poor' ? 3 : 4.5)),
+            size: points.map((p) => (p.cls === 'poor' ? 4 : 6)),
             color: points.map((p) => Math.min(p.red ?? 0, RED_SCALE_MAX)),
             colorscale: t.redScale,
             cmin: 0,
@@ -142,8 +158,9 @@ function HansenSpace3DImpl(props: Props) {
             symbol: points.map((p) => RED_SYMBOL_3D[p.cls ?? 'poor']),
             colorbar: {
               title: { text: 'RED', side: 'right' },
-              thickness: 12,
-              len: 0.6,
+              thickness: 10,
+              len: 0.55,
+              outlinewidth: 0,
               tickvals: [0, 0.5, 1, 1.5, 2],
               ticktext: ['0', '0.5', '1', '1.5', '≥2'],
               tickfont: { color: t.inkSecondary },
@@ -158,7 +175,8 @@ function HansenSpace3DImpl(props: Props) {
         traces.push(
           pointTrace(pts, scaled, {
             name: `${g.label} (${pts.length})`,
-            marker: { size: 5, color: g.color },
+            ...(publication ? {} : { projection: FLOOR_SHADOW }),
+            marker: { size: 6, color: g.color, line: { color: t.surface, width: 0.5 } },
           }),
         );
       }
@@ -169,11 +187,13 @@ function HansenSpace3DImpl(props: Props) {
         traces.push(
           pointTrace(pts, scaled, {
             name: `${(props.classLabels ?? RED_LABEL)[cls]} (${pts.length})`,
+            ...(publication ? {} : { projection: FLOOR_SHADOW }),
             marker: {
-              size: cls === 'poor' ? 3 : 4.5,
+              size: cls === 'poor' ? 4 : cls === 'borderline' ? 7 : 6,
               color: t.red[cls],
               symbol: RED_SYMBOL_3D[cls],
-              opacity: cls === 'poor' ? 0.8 : 1,
+              opacity: cls === 'poor' ? 0.85 : 1,
+              ...(cls === 'poor' ? {} : { line: { color: t.surface, width: 0.5 } }),
             },
           }),
         );
@@ -304,31 +324,43 @@ function HansenSpace3DImpl(props: Props) {
 
   const layout = useMemo<Partial<Layout>>(() => {
     const axis = (k: 0 | 1 | 2) => ({
-      title: { text: axisTitle(k, scaled), font: { color: t.inkSecondary } },
+      title: {
+        text: axisTitle(k, scaled),
+        font: { family: CHART_FONT, color: t.ink, size: publication ? 15 : 12 },
+      },
       gridcolor: t.grid,
-      zerolinecolor: t.axis,
+      zeroline: false,
       linecolor: t.axis,
-      backgroundcolor: t.surface,
-      showbackground: false,
-      tickfont: { color: t.inkSecondary },
+      showline: true,
+      backgroundcolor: t.wall,
+      showbackground: true,
+      showspikes: true,
+      spikecolor: t.axis,
+      spikethickness: 1,
+      tickfont: { color: t.inkSecondary, size: publication ? 12 : 10 },
     });
     return {
       ...baseLayout(t, publication),
-      margin: { l: 0, r: 0, t: 8, b: 0 },
+      margin: { l: 0, r: 0, t: 0, b: 0 },
       uirevision: `hansen3d-${scaled}`,
       showlegend: true,
       legend: {
-        x: 0,
-        y: 1,
-        font: { color: t.inkSecondary, size: publication ? 14 : 11 },
-        bgcolor: `${t.surface}cc`,
+        x: 0.01,
+        y: 0.99,
+        xanchor: 'left',
+        yanchor: 'top',
+        itemsizing: 'constant',
+        font: { family: CHART_FONT, color: t.inkSecondary, size: publication ? 14 : 11 },
+        bgcolor: `${t.surface}d9`,
+        bordercolor: t.grid,
+        borderwidth: 1,
       },
       scene: {
         xaxis: axis(0),
         yaxis: axis(1),
         zaxis: axis(2),
         aspectmode: 'data',
-        camera: { eye: { x: 1.3, y: 1.15, z: 0.85 } },
+        camera: structuredClone(CAMERA_PRESETS.iso),
       },
     } as Partial<Layout>;
   }, [t, publication, scaled]);

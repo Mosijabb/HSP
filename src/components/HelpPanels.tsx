@@ -3,7 +3,7 @@ import { DisplaySettings } from '@/components/Inspector';
 export function FitHelp() {
   return (
     <div className="flex flex-col gap-4 text-sm">
-      <h2 className="text-sm font-semibold">How the fit works</h2>
+      <h2 className="eyebrow">How the fit works</h2>
       <p className="text-muted-foreground">
         <strong className="text-foreground">Desirability (default).</strong> Each solvent gets Aᵢ =
         1 if it is classified correctly, e<sup>−(Ra−R0)</sup> if it is a good solvent outside the
@@ -36,7 +36,7 @@ export function FitHelp() {
 export function OptimizeHelp() {
   return (
     <div className="flex flex-col gap-4 text-sm">
-      <h2 className="text-sm font-semibold">How the optimizer works</h2>
+      <h2 className="eyebrow">How the optimizer works</h2>
       <p className="text-muted-foreground">
         For every subset of the candidate pool (1–4 components), the composition that minimises Ra²
         to the target, under Σφ = 1 and the fraction limits, is found{' '}

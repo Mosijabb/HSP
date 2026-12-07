@@ -2,12 +2,17 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --color-sidebar-muted: var(--sidebar-muted);
+  --shadow-panel: var(--elev-panel);
+  --shadow-raised: var(--elev-raised);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,73 +53,86 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Design tokens: "lab instrument" palette. Slate-tinted neutrals, a deep cyan/teal brand
+ * colour kept apart from the data colours (blue = good, magenta = poor, amber =
+ * borderline), and a deep-navy sidebar in both modes. Text pairs meet WCAG AA (4.5:1).
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f4f6fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0e7490;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf0f5;
+  --secondary-foreground: #0f172a;
+  --muted: #eff3f7;
+  --muted-foreground: #556072;
+  --accent: #e3f3f6;
+  --accent-foreground: #0b4f5e;
+  --destructive: #dc2626;
+  --border: #e0e6ee;
+  --input: #cfd8e3;
+  --ring: #0891b2;
+  --chart-1: #0e7490;
+  --chart-2: #257de0;
+  --chart-3: #c43c8a;
+  --chart-4: #f2a600;
+  --chart-5: #6a4ce2;
+  --radius: 0.75rem;
+  --sidebar: #0b1424;
+  --sidebar-foreground: #c9d4e3;
+  --sidebar-muted: #8b9bb4;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #04222a;
+  --sidebar-accent: #15233a;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #1b2a42;
+  --sidebar-ring: #22d3ee;
+  --elev-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --elev-raised: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -6px rgb(15 23 42 / 0.12);
+  --scene-glow: rgb(14 116 144 / 0.08);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0a101c;
+  --foreground: #e6edf5;
+  --card: #111a2b;
+  --card-foreground: #e6edf5;
+  --popover: #131d30;
+  --popover-foreground: #e6edf5;
+  --primary: #22b8cf;
+  --primary-foreground: #04222a;
+  --secondary: #1a2538;
+  --secondary-foreground: #e6edf5;
+  --muted: #172134;
+  --muted-foreground: #9aa8bb;
+  --accent: #123341;
+  --accent-foreground: #a5f3fc;
+  --destructive: #f87171;
+  --border: rgb(148 163 184 / 0.14);
+  --input: rgb(148 163 184 / 0.24);
+  --ring: #22d3ee;
+  --chart-1: #22b8cf;
+  --chart-2: #338ced;
+  --chart-3: #e24d8b;
+  --chart-4: #d28e05;
+  --chart-5: #9887ef;
+  --sidebar: #070c17;
+  --sidebar-foreground: #c9d4e3;
+  --sidebar-muted: #8b9bb4;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #04222a;
+  --sidebar-accent: #121d31;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #16223a;
+  --sidebar-ring: #22d3ee;
+  --elev-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.02);
+  --elev-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -8px rgb(0 0 0 / 0.55);
+  --scene-glow: rgb(34 184 207 / 0.1);
 }
 
 @layer base {
@@ -122,7 +140,15 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled),
+  label[for] {
+    cursor: pointer;
   }
   html {
     @apply font-sans;
@@ -154,5 +180,49 @@
 @media print {
   .chrome {
     display: none !important;
+  }
+}
+
+/* Elevated surface used by every page section. */
+@utility panel {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--elev-panel);
+}
+
+/* Small uppercase section label (inspector, KPI tiles). */
+@utility eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Soft brand glow behind the 3-D scene. */
+.scene-backdrop {
+  background: radial-gradient(60% 55% at 50% 45%, var(--scene-glow), transparent 70%), var(--card);
+}
+
+/* A chart card shown full screen fills the screen. */
+.chart-card:fullscreen {
+  border-radius: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.chart-card:fullscreen > .chart-body {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
