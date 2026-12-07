@@ -11,6 +11,8 @@ import { ExplorePage } from '@/pages/ExplorePage';
 import { Placeholder } from '@/pages/Placeholder';
 import { FitPage } from '@/pages/FitPage';
 import { OptimizePage } from '@/pages/OptimizePage';
+import { LibraryPage } from '@/pages/LibraryPage';
+import { ProjectsPage } from '@/pages/ProjectsPage';
 import { FitHelp, OptimizeHelp } from '@/components/HelpPanels';
 
 const TITLES: Record<Route, string> = {
@@ -51,6 +53,10 @@ function page(route: Route): { body: ReactNode; inspector?: ReactNode } {
       return { body: <FitPage />, inspector: <FitHelp /> };
     case 'optimize':
       return { body: <OptimizePage />, inspector: <OptimizeHelp /> };
+    case 'library':
+      return { body: <LibraryPage /> };
+    case 'projects':
+      return { body: <ProjectsPage /> };
     default:
       return { body: <Placeholder title={TITLES[route]} /> };
   }

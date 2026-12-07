@@ -25,6 +25,7 @@ import { useMaterials, useSolvents, useTarget } from '@/hooks/useData';
 import { navigate } from '@/lib/router';
 import { useEffectiveMode } from '@/lib/theme';
 import { useApp } from '@/store/app';
+import { ReportButton } from '@/report/ReportButton';
 
 export function ExplorePage() {
   const solvents = useSolvents();
@@ -145,6 +146,7 @@ export function ExplorePage() {
           <TargetPicker materials={materials} />
         )}
         <div className="flex flex-col gap-2">
+          <ReportButton />
           <div className="flex items-center gap-2">
             <Switch
               id="compare"
