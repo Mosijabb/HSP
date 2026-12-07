@@ -1,10 +1,14 @@
-node_modules/
-dist/
-coverage/
-.vercel/
-*.local
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# OS junk
 .DS_Store
-test-results/
-playwright-report/
-__pycache__/
-.venv/
+Thumbs.db
