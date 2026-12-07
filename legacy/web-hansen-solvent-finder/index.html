@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hansen Solvent Finder — optimal solvent blends for any polymer</title>
+<meta name="description" content="Enter the Hansen solubility parameters of a polymer or solute and find optimal 2–4 component solvent blends, ranked by dissolution power, miscibility risk, health hazard and green-solvent content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F7F5;
+  --panel:#FFFFFF;
+  --ink:#14181C;
+  --ink-2:#5A646E;
+  --ink-3:#98A2AC;
+  --rule:#DDE2E0;
+  --blue:#0B5FA5;
+  --blue-soft:#E7F0F8;
+  --target:#B4308A;
+  --safe:#1E7A4C;
+  --warn:#B77400;
+  --danger:#C0342B;
+  --leaf:#2F8F4E;
+  --leaf-soft:#E6F3EA;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+
+/* ---------- masthead ---------- */
+header{
+  border-bottom:1px solid var(--rule);
+  background:var(--panel);
+  padding:22px 24px 18px;
+}
+.wrap{max-width:1360px;margin:0 auto;}
+.wordmark{
+  font-family:"Instrument Serif",Georgia,serif;
+  font-size:34px;line-height:1.05;letter-spacing:-.01em;margin:0;
+}
+.wordmark em{font-style:italic;color:var(--blue);}
+.tagline{margin:6px 0 0;color:var(--ink-2);max-width:62ch;font-size:14px;}
+.credit{
+  margin:10px 0 0;font-size:11.5px;color:var(--ink-3);
+  letter-spacing:.02em;text-transform:uppercase;
+}
+.credit a{color:var(--ink-3);}
+
+/* ---------- layout ---------- */
+main{max-width:1360px;margin:0 auto;padding:22px 24px 60px;
+  display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start;}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.panel{
+  background:var(--panel);border:1px solid var(--rule);border-radius:3px;
+}
+.panel-hd{
+  padding:11px 14px;border-bottom:1px solid var(--rule);
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-2);font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.panel-bd{padding:14px;}
+
+/* ---------- controls ---------- */
+label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-2);font-weight:600;margin-bottom:5px;}
+input[type=number],input[type=text],select{
+  width:100%;padding:8px 9px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--paper);color:var(--ink);font-size:14px;
+  font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;
+}
+select{font-family:"Instrument Sans",sans-serif;}
+input:focus,select:focus,button:focus-visible{
+  outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue);
+}
+.hsp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.field{margin-bottom:13px;}
+.field:last-child{margin-bottom:0;}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:4px;line-height:1.35;}
+
+.divider{height:1px;background:var(--rule);margin:16px -14px;}
+
+.seg{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden;}
+.seg button{
+  flex:1;padding:7px 0;border:0;background:var(--paper);cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-2);
+  border-right:1px solid var(--rule);
+}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600;}
+
+.run{
+  width:100%;margin-top:16px;padding:12px;border:0;border-radius:2px;
+  background:var(--ink);color:#fff;font-family:"Instrument Sans",sans-serif;
+  font-size:14px;font-weight:600;letter-spacing:.02em;cursor:pointer;
+}
+.run:hover{background:var(--blue);}
+.run:disabled{background:var(--ink-3);cursor:wait;}
+
+.ghost{
+  width:100%;margin-top:8px;padding:9px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--panel);color:var(--ink-2);font-size:13px;cursor:pointer;
+  font-family:"Instrument Sans",sans-serif;
+}
+.ghost:hover{border-color:var(--blue);color:var(--blue);}
+
+/* ---------- signature plot ---------- */
+.plotwrap{position:relative;background:var(--panel);}
+#plot{display:block;width:100%;height:300px;}
+.plot-legend{
+  position:absolute;left:14px;bottom:12px;font-size:11px;color:var(--ink-3);
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;pointer-events:none;
+}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px;}
+.readout{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2);
+}
+
+/* ---------- results ---------- */
+.tablescroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  position:sticky;top:0;background:var(--panel);z-index:2;
+  text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);
+  font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;
+}
+thead th:hover{color:var(--blue);}
+thead th .arrow{opacity:.4;font-size:9px;}
+thead th[data-active=true]{color:var(--blue);}
+thead th[data-active=true] .arrow{opacity:1;}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top;}
+tbody tr:hover{background:var(--blue-soft);cursor:pointer;}
+tbody tr[aria-selected=true]{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue);}
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.blend{line-height:1.65;}
+.frac{color:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:12px;}
+.pill{
+  display:inline-block;padding:1px 6px;border-radius:2px;font-size:11px;
+  font-family:"IBM Plex Mono",monospace;font-weight:500;
+}
+.pill.safe{background:#E6F2EB;color:var(--safe);}
+.pill.warn{background:#FBF1DF;color:var(--warn);}
+.pill.danger{background:#FAEAE8;color:var(--danger);}
+.leaf{color:var(--leaf);font-size:12px;margin-left:4px;}
+.empty{padding:48px 20px;text-align:center;color:var(--ink-2);}
+.empty strong{display:block;font-size:16px;color:var(--ink);margin-bottom:6px;}
+.status{font-size:12px;color:var(--ink-3);font-family:"IBM Plex Mono",monospace;}
+footer{
+  max-width:1360px;margin:0 auto;padding:0 24px 40px;
+  font-size:12px;color:var(--ink-3);line-height:1.6;
+}
+footer a{color:var(--ink-2);}
+@media(prefers-reduced-motion:no-preference){
+  tbody tr{transition:background .12s ease;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1 class="wordmark">Hansen <em>Solvent Finder</em></h1>
+    <p class="tagline">Enter the solubility parameters of a polymer or solute. Get ranked 2–4 component solvent blends — scored on dissolution power, miscibility risk, health hazard and green-solvent content.</p>
+    <p class="credit">Method: Jabbari, Lundin, Hatamvand, Skrifvars &amp; Taherzadeh, <em>J. Inform. Tech. Softw. Eng.</em> 8:242 (2018) · Jabbari, Lundin, Bahadorikhalili, Skrifvars &amp; Taherzadeh, <em>Z. Phys. Chem.</em> (2019)</p>
+    <nav style="margin-top:12px;display:flex;gap:18px;font-size:13px">
+      <a href="index.html" aria-current="page" style="color:var(--ink);font-weight:600;text-decoration:none;padding-bottom:3px;border-bottom:2px solid var(--blue)">Blend finder</a>
+      <a href="predict.html" style="color:var(--ink-2);text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent">Predict from structure</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ CONTROL COLUMN ============ -->
+  <div>
+    <section class="panel">
+      <div class="panel-hd">Target solute</div>
+      <div class="panel-bd">
+
+        <div class="field">
+          <label for="preset">Load a known polymer</label>
+          <select id="preset">
+            <option value="">Custom values…</option>
+          </select>
+          <p class="hint" id="presetNote">Preset values are literature estimates. Verify against your own data before formulating.</p>
+        </div>
+
+        <div class="field">
+          <label>Hansen parameters — MPa<sup>0.5</sup></label>
+          <div class="hsp-grid">
+            <div>
+              <input type="number" id="dD" step="0.1" value="17.0" aria-label="delta D dispersion">
+              <p class="hint" style="text-align:center">δD</p>
+            </div>
+            <div>
+              <input type="number" id="dP" step="0.1" value="4.4" aria-label="delta P polar">
+              <p class="hint" style="text-align:center">δP</p>
+            </div>
+            <div>
+              <input type="number" id="dH" step="0.1" value="10.6" aria-label="delta H hydrogen bonding">
+              <p class="hint" style="text-align:center">δH</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="R0">Interaction radius R₀ <span style="text-transform:none;font-weight:400">(for RED)</span></label>
+          <input type="number" id="R0" step="0.1" value="5.0">
+          <p class="hint">RED = R<sub>A</sub>/R₀. Below 1.0 predicts dissolution.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-hd">Blend constraints</div>
+      <div class="panel-bd">
+
+        <div class="field">
+          <label>Components per blend</label>
+          <div class="seg" id="kseg">
+            <button data-k="2" aria-pressed="false">2</button>
+            <button data-k="3" aria-pressed="true">3</button>
+            <button data-k="4" aria-pressed="false">4</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rlim">Max R<sub>A</sub> — dissolution</label>
+          <input type="number" id="rlim" step="0.05" min="0" value="0.20">
+          <p class="hint">Distance in Hansen space. The papers used 0.20.</p>
+        </div>
+
+        <div class="field">
+          <label for="dplim">Max ΔP — miscibility risk</label>
+          <input type="number" id="dplim" step="0.5" min="0" value="4.0">
+          <p class="hint">Spread in δP across the blend. Wide spread means the solvents may not form one phase.</p>
+        </div>
+
+        <div class="field">
+          <label for="hlim">Max health index</label>
+          <input type="number" id="hlim" step="0.1" min="0" max="4" value="2.0">
+          <p class="hint">Volume-weighted NFPA health rating, 0 (least) to 4 (most hazardous).</p>
+        </div>
+
+        <div class="field">
+          <label for="minfrac">Min share per component — %</label>
+          <input type="number" id="minfrac" step="1" min="0" max="50" value="3">
+          <p class="hint">Discards blends that need a trace component you could never weigh out.</p>
+        </div>
+
+        <div class="field">
+          <label for="greenonly">Green solvents only</label>
+          <select id="greenonly">
+            <option value="0">No — search everything</option>
+            <option value="1">Yes — CHEM21-preferred only</option>
+          </select>
+        </div>
+
+        <button class="run" id="run">Find blends</button>
+        <button class="ghost" id="loadDb">Load my own solvent database…</button>
+        <input type="file" id="dbFile" accept=".csv,.json" hidden>
+        <p class="hint" id="dbNote" style="margin-top:8px"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ RESULTS COLUMN ============ -->
+  <div>
+    <section class="panel plotwrap">
+      <div class="panel-hd">
+        <span>Hansen space — δP vs δH projection</span>
+        <span class="readout" id="plotReadout">Hover a blend to see it enclose the target</span>
+      </div>
+      <canvas id="plot" width="1200" height="600" aria-label="Scatter plot of solvents in Hansen space with the target marked"></canvas>
+      <div class="plot-legend">
+        <span><i class="dot" style="background:#C8D0D6"></i>Solvent</span>
+        <span><i class="dot" style="background:var(--blue)"></i>In blend</span>
+        <span><i class="dot" style="background:var(--target)"></i>Target</span>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-hd">
+        <span>Ranked blends</span>
+        <span class="status" id="status">Ready</span>
+      </div>
+      <div class="tablescroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th data-sort="RA" data-active="true">R<sub>A</sub> <span class="arrow">▲</span></th>
+              <th data-sort="RED">RED <span class="arrow">▲</span></th>
+              <th style="cursor:default">Blend — by volume</th>
+              <th data-sort="dP">ΔP <span class="arrow">▲</span></th>
+              <th data-sort="health">Health <span class="arrow">▲</span></th>
+              <th data-sort="green">Green <span class="arrow">▲</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="7"><div class="empty"><strong>No search run yet</strong>Set your target parameters and select Find blends.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p><strong>How to read this.</strong> R<sub>A</sub> is the distance between your target and the blend in Hansen space — lower is better, and 0 means the blend matches your solute exactly on all three parameters. RED below 1.0 predicts dissolution. ΔP is the spread in polarity across the components: a wide spread warns that the solvents themselves may separate into two phases, which no amount of R<sub>A</sub> matching will fix. Health is the volume-weighted NFPA rating of the blend.</p>
+  <p>Predictions are thermodynamic screening, not a substitute for a dissolution test. Hansen theory does not account for crystallinity, molecular weight, cross-linking, or temperature. Treat the ranking as a shortlist for the bench, which is what it is for.</p>
+  <p>Solvent data compiled from the Hansen Handbook (2nd ed.), ASTM STP1133, Barton, and the tables published in the two papers above. Load your own database to override.</p>
+</footer>
+
+<script>
+/* ============================================================
+   SOLVENT DATABASE
+   name, CAS, dD, dP, dH, molar volume, NFPA health, green flag
+   Replace wholesale via the "Load my own solvent database" button.
+   ============================================================ */
+const DEFAULT_DB = [
+// --- solvents from the PA11 study (Z. Phys. Chem. 2019, Table 1) ---
+["1-Bromonaphthalene","90-11-9",20.3,3.1,4.1,139.07,2,0],
+["1-Butanol","71-36-3",16.0,5.7,15.8,91.50,1,1],
+["1-Octanol","111-87-5",17.0,3.3,11.9,157.70,1,0],
+["1-Pentanol","71-41-0",15.9,4.5,13.9,108.60,1,0],
+["2-Butanol","78-92-2",15.8,5.7,14.5,92.00,1,0],
+["4-Methyl-2-pentanol","108-11-2",15.4,3.3,12.3,127.20,2,0],
+["Bromobenzene","108-86-1",20.5,5.5,4.1,105.02,2,0],
+["Bromochloromethane","74-97-5",17.3,5.7,3.5,64.98,2,0],
+["Butyl chloride","109-69-3",16.2,5.5,2.0,104.01,1,0],
+["Butyric acid","107-92-6",14.9,4.1,10.6,92.48,0,0],
+["Chloroform","67-66-3",17.8,3.1,5.7,80.18,2,0],
+["Chloromethane","74-87-3",15.3,6.1,3.9,55.40,2,0],
+["Cyclohexanol","108-93-0",17.4,4.1,13.5,106.00,1,0],
+["Cyclohexyl chloride","542-18-7",17.3,5.5,2.0,118.60,2,0],
+["Dibenzyl ether","103-50-4",17.3,3.7,7.3,192.70,1,0],
+["Diethyl carbonate","105-58-8",16.6,3.1,6.1,121.00,1,1],
+["Diisobutyl carbinol","108-82-7",14.9,3.1,10.8,177.80,1,0],
+["Dipropylene glycol methyl ether","34590-94-8",15.5,5.7,11.2,157.40,2,0],
+["Isoamyl acetate","123-92-2",15.3,3.1,7.0,148.80,1,1],
+["Isobutanol","78-83-1",15.1,5.7,16.0,92.42,1,0],
+["Methyl butyl ketone","591-78-6",15.3,6.1,4.1,123.60,2,0],
+["Methyl oleate","112-62-9",14.5,3.9,3.7,340.00,1,1],
+["Methyl amyl acetate","108-84-9",15.2,3.1,6.8,167.40,1,0],
+["n-Butylamine","109-73-9",16.2,4.5,8.0,98.84,2,0],
+["o-Dichlorobenzene","95-50-1",19.2,6.3,3.3,112.80,2,0],
+["Propylene glycol methyl ether","107-98-2",15.6,6.3,11.6,93.80,1,1],
+["sec-Butyl acetate","105-46-4",15.0,3.7,7.6,133.52,1,1],
+["Tetrachloroethylene","127-18-4",19.0,6.5,2.9,101.10,2,0],
+["Triethylene glycol oleyl ether","9004-98-2",13.3,3.1,8.4,418.50,1,0],
+// --- solvents appearing in the PA66 study (J. Inform. Tech. Softw. Eng. 2018) ---
+["2-Phenoxyethanol","122-99-6",17.8,5.7,14.3,124.70,2,0],
+["Aniline","62-53-3",20.1,5.8,11.2,91.50,3,0],
+["Phenol","108-95-2",18.0,5.9,14.9,87.50,3,0],
+["m-Cresol","108-39-4",18.0,5.1,12.9,104.70,3,0],
+["Benzyl alcohol","100-51-6",18.4,6.3,13.7,103.60,2,0],
+["3-Chloro-1-propanol","627-30-5",17.5,5.7,14.7,84.20,3,0],
+["Amyl acetate","628-63-7",15.8,3.3,6.1,149.40,1,1],
+["Bromoform","75-25-2",21.4,4.1,6.1,87.50,3,0],
+["1,4-Dioxane","123-91-1",19.0,1.8,7.4,85.70,2,0],
+["Ethylene dibromide","106-93-4",19.2,3.5,8.6,87.00,3,0],
+["Resorcinol","108-46-3",18.0,8.4,21.1,87.50,3,0],
+["Naphthalene","91-20-3",19.2,2.0,5.9,111.50,2,0],
+["Biphenyl","92-52-4",21.4,1.0,2.0,154.10,2,0],
+["1-Methylnaphthalene","90-12-0",20.6,0.8,4.7,138.80,2,0],
+["Propylene glycol","57-55-6",16.8,9.4,23.3,73.60,0,1],
+["Dibutyl sebacate","109-43-3",16.7,4.5,4.1,339.00,0,0],
+["Lactic acid","50-21-5",17.0,8.3,28.4,78.00,2,1],
+["1,3-Butanediol","107-88-0",16.6,10.0,21.5,89.90,1,0],
+["Styrene","100-42-5",18.6,1.0,4.1,115.60,2,0],
+["Furfuryl alcohol","98-00-0",17.4,7.6,15.1,86.50,3,0],
+["1-Decanol","112-30-1",17.6,3.6,10.0,191.80,1,0],
+["2-Octanol","123-96-6",16.1,4.9,11.0,159.10,1,0],
+["2-Propanol","67-63-0",15.8,6.1,16.4,76.80,1,1],
+["o-Xylene","95-47-6",17.8,1.0,3.1,121.20,2,0],
+["Ethylene glycol","107-21-1",17.0,11.0,26.0,55.80,1,0],
+["Methylal","109-87-5",15.1,1.8,8.6,88.00,2,0],
+["2-Ethoxyethyl acetate","111-15-9",16.0,4.7,10.6,136.10,2,0],
+["Diethyl ketone","96-22-0",15.8,7.6,4.7,106.40,1,0],
+["Diisobutyl ketone","108-83-8",16.0,3.7,4.1,177.10,1,0],
+["Isobutyl isobutyrate","97-85-8",15.1,2.9,5.9,163.00,1,0],
+["Methyl isoamyl ketone","110-12-3",16.0,5.7,4.1,142.80,1,0],
+["Methyl methacrylate","80-62-6",15.8,6.5,5.4,106.50,2,0],
+["1-Tridecanol","112-70-9",17.2,3.1,8.4,242.00,1,0],
+["Oleyl alcohol","143-28-2",16.2,2.6,8.0,316.00,1,1],
+["Dichloromethane","75-09-2",18.2,6.3,6.1,63.90,2,0],
+// --- common laboratory solvents (Hansen Handbook) ---
+["Acetone","67-64-1",15.5,10.4,7.0,74.00,1,1],
+["Methanol","67-56-1",14.7,12.3,22.3,40.70,1,0],
+["Ethanol","64-17-5",15.8,8.8,19.4,58.50,2,1],
+["1-Propanol","71-23-8",16.0,6.8,17.4,75.20,1,1],
+["tert-Butanol","75-65-0",15.2,5.1,14.7,95.80,1,0],
+["Glycerol","56-81-5",17.4,12.1,29.3,73.30,1,1],
+["Water","7732-18-5",15.5,16.0,42.3,18.00,0,1],
+["Toluene","108-88-3",18.0,1.4,2.0,106.80,2,0],
+["Cyclohexane","110-82-7",16.8,0.0,0.2,108.70,1,0],
+["n-Hexane","110-54-3",14.9,0.0,0.0,131.60,1,0],
+["n-Heptane","142-82-5",15.3,0.0,0.0,147.40,1,0],
+["Chlorobenzene","108-90-7",19.0,4.3,2.0,102.10,2,0],
+["Ethyl acetate","141-78-6",15.8,5.3,7.2,98.50,1,1],
+["Butyl acetate","123-86-4",15.8,3.7,6.3,132.50,1,1],
+["Methyl ethyl ketone","78-93-3",16.0,9.0,5.1,90.10,1,1],
+["Tetrahydrofuran","109-99-9",16.8,5.7,8.0,81.70,2,0],
+["Diethyl ether","60-29-7",14.5,2.9,5.1,104.80,1,0],
+["Anisole","100-66-3",17.8,4.1,6.7,109.20,2,1],
+["Acetonitrile","75-05-8",15.3,18.0,6.1,52.60,2,0],
+["Nitromethane","75-52-5",15.8,18.8,5.1,54.30,1,0],
+["Dimethylformamide","68-12-2",17.4,13.7,11.3,77.00,2,0],
+["Dimethyl sulfoxide","67-68-5",18.4,16.4,10.2,71.30,1,1],
+["N-Methylpyrrolidone","872-50-4",18.0,12.3,7.2,96.50,2,0],
+["Pyridine","110-86-1",19.0,8.8,5.9,80.90,3,0],
+["Formic acid","64-18-6",14.3,11.9,16.6,37.80,3,0],
+["Acetic acid","64-19-7",14.5,8.0,13.5,57.10,3,1],
+["Propylene carbonate","108-32-7",20.0,18.0,4.1,85.00,2,1],
+["Diacetone alcohol","123-42-2",15.8,8.2,10.8,124.20,1,0],
+["Sulfolane","126-33-0",20.3,18.2,10.9,95.30,2,1],
+// --- bio-based / CHEM21-preferred green solvents ---
+["Ethyl lactate","97-64-3",16.0,7.6,12.5,115.00,1,1],
+["2-Methyltetrahydrofuran","96-47-9",16.9,5.0,4.3,100.00,2,1],
+["Cyrene (dihydrolevoglucosenone)","53716-82-8",18.8,10.6,6.9,103.00,1,1],
+["d-Limonene","5989-27-5",17.2,1.8,4.3,162.00,1,1],
+["gamma-Valerolactone","108-29-2",16.9,11.5,6.3,97.00,1,1],
+["Dimethyl carbonate","616-38-6",15.5,3.9,9.7,84.70,1,1],
+["Triacetin","102-76-1",16.5,4.5,9.1,188.00,0,1],
+["Glycerol formal","4740-78-7",17.8,10.5,15.0,102.00,1,1],
+];
+
+const PRESETS = [
+  ["Polyamide 66 (nylon 6,6)",18.5,5.1,12.2,5.0],
+  ["Polyamide 11 (nylon 11)",17.0,4.4,10.6,5.0],
+  ["Polyamide 6 (nylon 6)",17.0,3.4,10.6,5.0],
+  ["Polylactic acid (PLA)",18.6,9.9,6.0,10.7],
+  ["Polystyrene",21.3,5.8,4.3,12.7],
+  ["Poly(methyl methacrylate)",18.6,10.5,7.5,8.6],
+  ["Poly(vinyl chloride)",18.2,7.5,8.3,3.5],
+  ["Polycarbonate",18.1,5.9,6.9,7.5],
+  ["Poly(ethylene terephthalate)",18.2,6.4,6.6,5.0],
+  ["Cellulose acetate",18.6,12.7,11.0,7.6],
+  ["Ethyl cellulose",18.6,7.7,6.6,10.4],
+  ["Cellulose (native)",19.0,12.5,24.0,7.0],
+  ["Poly(ethylene oxide)",17.3,3.0,9.4,8.0],
+  ["Poly(3-hydroxybutyrate)",18.8,8.8,7.6,7.0],
+  ["Poly(vinyl alcohol)",17.0,9.0,18.0,8.0],
+  ["Shellac",17.9,8.5,12.4,7.9],
+];
+
+/* ============================================================
+   GEOMETRY
+   Work in scaled coordinates s = (2·δD, δP, δH).
+   In this space the Hansen distance RA is plain Euclidean
+   distance, and a blend is the volume-weighted centroid of its
+   components. Finding the best blend of k solvents is then the
+   closest point on a (k-1)-simplex — closed form, no LP solver.
+   ============================================================ */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+
+function closestSegment(t,a,b){
+  const ab=sub(b,a), d=dot(ab,ab);
+  if(d<1e-12) return [1,0];
+  let s=dot(sub(t,a),ab)/d;
+  s=s<0?0:(s>1?1:s);
+  return [1-s,s];
+}
+
+function closestTriangle(p,a,b,c){
+  const ab=sub(b,a), ac=sub(c,a), ap=sub(p,a);
+  const d1=dot(ab,ap), d2=dot(ac,ap);
+  if(d1<=0&&d2<=0) return [1,0,0];
+  const bp=sub(p,b), d3=dot(ab,bp), d4=dot(ac,bp);
+  if(d3>=0&&d4<=d3) return [0,1,0];
+  const vc=d1*d4-d3*d2;
+  if(vc<=0&&d1>=0&&d3<=0){const v=d1/(d1-d3);return [1-v,v,0];}
+  const cp=sub(p,c), d5=dot(ab,cp), d6=dot(ac,cp);
+  if(d6>=0&&d5<=d6) return [0,0,1];
+  const vb=d5*d2-d1*d6;
+  if(vb<=0&&d2>=0&&d6<=0){const w=d2/(d2-d6);return [1-w,0,w];}
+  const va=d3*d6-d5*d4;
+  if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));return [0,1-w,w];}
+  const den=1/(va+vb+vc), v=vb*den, w=vc*den;
+  return [1-v-w,v,w];
+}
+
+// Barycentric coords of p inside tetrahedron abcd, via Cramer's rule.
+function baryTetra(p,a,b,c,d){
+  const m=[sub(a,d),sub(b,d),sub(c,d)];
+  const det=
+    m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+   -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+   +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  if(Math.abs(det)<1e-9) return null;
+  const r=sub(p,d);
+  const inv=1/det;
+  const c0=inv*( r[0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+                -m[0][1]*(r[1]*m[2][2]-m[1][2]*r[2])
+                +m[0][2]*(r[1]*m[2][1]-m[1][1]*r[2]));
+  const c1=inv*( m[0][0]*(r[1]*m[2][2]-m[1][2]*r[2])
+                -r[0]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+                +m[0][2]*(m[1][0]*r[2]-r[1]*m[2][0]));
+  const c2=inv*( m[0][0]*(m[1][1]*r[2]-r[1]*m[2][1])
+                -m[0][1]*(m[1][0]*r[2]-r[1]*m[2][0])
+                +r[0]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]));
+  return [c0,c1,c2,1-c0-c1-c2];
+}
+
+function closestTetra(p,a,b,c,d){
+  const bc=baryTetra(p,a,b,c,d);
+  if(bc && bc.every(v=>v>=-1e-9)) return bc.map(v=>Math.max(0,v));
+  const faces=[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+  const pts=[a,b,c,d];
+  let best=null,bestD=Infinity;
+  for(const f of faces){
+    const w=closestTriangle(p,pts[f[0]],pts[f[1]],pts[f[2]]);
+    const q=[0,0,0];
+    for(let i=0;i<3;i++) for(let j=0;j<3;j++) q[j]+=w[i]*pts[f[i]][j];
+    const dd=dot(sub(q,p),sub(q,p));
+    if(dd<bestD){bestD=dd;best=[0,0,0,0];f.forEach((idx,i)=>best[idx]=w[i]);}
+  }
+  return best;
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+let DB=DEFAULT_DB.slice();
+let RESULTS=[];
+let sortKey="RA", sortDir=1, selected=-1;
+
+function scaled(s){return [2*s[2],s[3],s[4]];}
+
+function blendStats(idx,w,target){
+  const q=[0,0,0];
+  for(let i=0;i<idx.length;i++){
+    const v=scaled(DB[idx[i]]);
+    q[0]+=w[i]*v[0]; q[1]+=w[i]*v[1]; q[2]+=w[i]*v[2];
+  }
+  const dv=sub(q,target);
+  const RA=Math.sqrt(dot(dv,dv));
+  let health=0,green=0,pmin=Infinity,pmax=-Infinity;
+  for(let i=0;i<idx.length;i++){
+    const s=DB[idx[i]];
+    health+=w[i]*s[6];
+    if(s[7]) green+=w[i];
+    if(s[3]<pmin)pmin=s[3];
+    if(s[3]>pmax)pmax=s[3];
+  }
+  return {RA,dP:pmax-pmin,health,green:green*100,
+          blend:[q[0]/2,q[1],q[2]]};
+}
+
+function search(){
+  const target=[2*+dDEl.value, +dPEl.value, +dHEl.value];
+  const R0=Math.max(0.1,+R0El.value);
+  const k=+document.querySelector("#kseg button[aria-pressed=true]").dataset.k;
+  const rlim=+rlimEl.value, dplim=+dplimEl.value, hlim=+hlimEl.value;
+  const minf=+minfracEl.value/100;
+  const greenOnly=greenOnlyEl.value==="1";
+
+  const pool=[];
+  for(let i=0;i<DB.length;i++){
+    if(greenOnly && !DB[i][7]) continue;
+    if(DB[i][6]>Math.ceil(hlim)) continue;
+    pool.push(i);
+  }
+  const P=pool.map(i=>scaled(DB[i]));
+  const n=pool.length;
+  const out=[];
+
+  const push=(idx,w)=>{
+    for(const v of w) if(v<minf) return;
+    const st=blendStats(idx,w,target);
+    if(st.RA>rlim||st.dP>dplim||st.health>hlim) return;
+    out.push({idx:idx.slice(),w:w.slice(),...st,RED:st.RA/R0});
+  };
+
+  if(k>=2){
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++)
+      push([pool[i],pool[j]],closestSegment(target,P[i],P[j]));
+  }
+  let triples=[];
+  if(k>=3){
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let l=j+1;l<n;l++){
+      const w=closestTriangle(target,P[i],P[j],P[l]);
+      const q=[0,0,0];
+      for(let a=0;a<3;a++){const v=[P[i],P[j],P[l]][a];
+        q[0]+=w[a]*v[0];q[1]+=w[a]*v[1];q[2]+=w[a]*v[2];}
+      const RA=Math.sqrt(dot(sub(q,target),sub(q,target)));
+      if(k===3) push([pool[i],pool[j],pool[l]],w);
+      else if(RA<=rlim*4) triples.push([i,j,l,RA]);
+    }
+  }
+  if(k===4){
+    // Seed 4-blends from the most promising triangles, then try
+    // every remaining solvent as the fourth component. A full
+    // C(n,4) sweep is intractable in a browser for large databases.
+    triples.sort((a,b)=>a[3]-b[3]);
+    const seeds=triples.slice(0,2500);
+    for(const [i,j,l] of seeds){
+      for(let m=0;m<n;m++){
+        if(m===i||m===j||m===l) continue;
+        const w=closestTetra(target,P[i],P[j],P[l],P[m]);
+        push([pool[i],pool[j],pool[l],pool[m]],w);
+      }
+    }
+  }
+
+  // Collapse duplicate solvent sets, keeping the tightest fit.
+  const seen=new Map();
+  for(const r of out){
+    const key=r.idx.slice().sort((a,b)=>a-b).join(",");
+    const prev=seen.get(key);
+    if(!prev||r.RA<prev.RA) seen.set(key,r);
+  }
+  return [...seen.values()];
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const dDEl=$("#dD"),dPEl=$("#dP"),dHEl=$("#dH"),R0El=$("#R0"),
+      rlimEl=$("#rlim"),dplimEl=$("#dplim"),hlimEl=$("#hlim"),
+      minfracEl=$("#minfrac"),greenOnlyEl=$("#greenonly"),
+      rowsEl=$("#rows"),statusEl=$("#status");
+
+PRESETS.forEach((p,i)=>{
+  const o=document.createElement("option");
+  o.value=i; o.textContent=p[0];
+  $("#preset").appendChild(o);
+});
+$("#preset").addEventListener("change",e=>{
+  const p=PRESETS[e.target.value];
+  if(!p) return;
+  dDEl.value=p[1]; dPEl.value=p[2]; dHEl.value=p[3]; R0El.value=p[4];
+  drawPlot();
+});
+
+document.querySelectorAll("#kseg button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#kseg button").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+  });
+});
+
+function healthClass(h){return h<1.5?"safe":h<2.5?"warn":"danger";}
+
+function sortResults(){
+  RESULTS.sort((a,b)=>{
+    const d=(a[sortKey]-b[sortKey])*sortDir;
+    return d!==0?d:a.RA-b.RA;
+  });
+}
+
+document.querySelectorAll("th[data-sort]").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const key=th.dataset.sort;
+    if(sortKey===key) sortDir*=-1;
+    else {sortKey=key; sortDir=(key==="green")?-1:1;}
+    document.querySelectorAll("th[data-sort]").forEach(x=>{
+      x.dataset.active=(x.dataset.sort===sortKey);
+      x.querySelector(".arrow").textContent=(x.dataset.sort===sortKey&&sortDir<0)?"▼":"▲";
+    });
+    sortResults(); renderRows();
+  });
+});
+
+function renderRows(){
+  if(!RESULTS.length){
+    rowsEl.innerHTML=`<tr><td colspan="7"><div class="empty"><strong>No blends met these constraints</strong>Try raising max R<sub>A</sub> or ΔP, allowing a higher health index, or adding a fourth component.</div></td></tr>`;
+    return;
+  }
+  const frag=document.createDocumentFragment();
+  RESULTS.slice(0,200).forEach((r,i)=>{
+    const tr=document.createElement("tr");
+    tr.dataset.i=i;
+    const comps=r.idx.map((si,j)=>{
+      const s=DB[si];
+      return `<div>${s[0]}${s[7]?'<span class="leaf" title="CHEM21-preferred green solvent">◆</span>':''}
+              <span class="frac">${(r.w[j]*100).toFixed(1)}%</span></div>`;
+    }).join("");
+    tr.innerHTML=`
+      <td class="num" style="color:var(--ink-3)">${i+1}</td>
+      <td class="num"><strong>${r.RA.toFixed(3)}</strong></td>
+      <td class="num">${r.RED.toFixed(2)}</td>
+      <td class="blend">${comps}</td>
+      <td class="num">${r.dP.toFixed(1)}</td>
+      <td class="num"><span class="pill ${healthClass(r.health)}">${r.health.toFixed(2)}</span></td>
+      <td class="num">${r.green.toFixed(0)}%</td>`;
+    tr.addEventListener("mouseenter",()=>drawPlot(r));
+    tr.addEventListener("click",()=>{
+      selected=i;
+      document.querySelectorAll("#rows tr").forEach(x=>x.setAttribute("aria-selected","false"));
+      tr.setAttribute("aria-selected","true");
+      drawPlot(r);
+    });
+    frag.appendChild(tr);
+  });
+  rowsEl.innerHTML=""; rowsEl.appendChild(frag);
+}
+
+/* ---- Hansen space plot: δP horizontal, δH vertical ---- */
+const cv=$("#plot"), ctx=cv.getContext("2d");
+function drawPlot(hl){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const pad={l:46,r:18,t:16,b:34};
+  const allP=DB.map(s=>s[3]).concat([+dPEl.value]);
+  const allH=DB.map(s=>s[4]).concat([+dHEl.value]);
+  const px0=Math.min(...allP)-1, px1=Math.max(...allP)+1;
+  const py0=Math.min(...allH)-1, py1=Math.max(...allH)+1;
+  const X=v=>pad.l+(v-px0)/(px1-px0)*(w-pad.l-pad.r);
+  const Y=v=>h-pad.b-(v-py0)/(py1-py0)*(h-pad.t-pad.b);
+
+  // grid + axes
+  ctx.strokeStyle="#EDF0EE"; ctx.lineWidth=1;
+  ctx.font='11px "IBM Plex Mono", monospace'; ctx.fillStyle="#98A2AC";
+  for(let v=0;v<=Math.ceil(px1);v+=5){
+    if(v<px0)continue; const x=X(v);
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
+    ctx.textAlign="center";ctx.fillText(v,x,h-pad.b+16);
+  }
+  for(let v=0;v<=Math.ceil(py1);v+=10){
+    if(v<py0)continue; const y=Y(v);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    ctx.textAlign="right";ctx.fillText(v,pad.l-8,y+4);
+  }
+  ctx.fillStyle="#5A646E";ctx.textAlign="center";
+  ctx.fillText("δP",w/2,h-4);
+  ctx.save();ctx.translate(12,h/2);ctx.rotate(-Math.PI/2);ctx.fillText("δH",0,0);ctx.restore();
+
+  const inBlend=new Set(hl?hl.idx:[]);
+
+  // background solvents
+  DB.forEach((s,i)=>{
+    if(inBlend.has(i))return;
+    ctx.beginPath();ctx.arc(X(s[3]),Y(s[4]),2.6,0,7);
+    ctx.fillStyle="#C8D0D6";ctx.fill();
+  });
+
+  // blend hull + members
+  if(hl){
+    const pts=hl.idx.map(i=>[X(DB[i][3]),Y(DB[i][4])]);
+    if(pts.length>1){
+      // order by angle so the polygon reads as a hull
+      const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length;
+      const cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+      const ord=pts.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));
+      ctx.beginPath();ctx.moveTo(ord[0][0],ord[0][1]);
+      ord.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));
+      ctx.closePath();
+      ctx.fillStyle="rgba(11,95,165,.10)";ctx.fill();
+      ctx.strokeStyle="#0B5FA5";ctx.lineWidth=1.4;ctx.setLineDash([4,3]);ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    hl.idx.forEach((i,j)=>{
+      const s=DB[i], x=X(s[3]), y=Y(s[4]);
+      ctx.beginPath();ctx.arc(x,y,5.5,0,7);
+      ctx.fillStyle="#0B5FA5";ctx.fill();
+      ctx.fillStyle="#14181C";ctx.textAlign="left";
+      ctx.font='11px "IBM Plex Mono", monospace';
+      ctx.fillText(`${s[0]} ${(hl.w[j]*100).toFixed(0)}%`,x+9,y+4);
+    });
+    $("#plotReadout").textContent=
+      `blend δD ${hl.blend[0].toFixed(2)} · δP ${hl.blend[1].toFixed(2)} · δH ${hl.blend[2].toFixed(2)}  →  RA ${hl.RA.toFixed(3)}`;
+  } else {
+    $("#plotReadout").textContent="Hover a blend to see it enclose the target";
+  }
+
+  // target crosshair
+  const tx=X(+dPEl.value), ty=Y(+dHEl.value);
+  ctx.strokeStyle="#B4308A";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(tx-11,ty);ctx.lineTo(tx+11,ty);
+  ctx.moveTo(tx,ty-11);ctx.lineTo(tx,ty+11);ctx.stroke();
+  ctx.beginPath();ctx.arc(tx,ty,5,0,7);
+  ctx.fillStyle="#B4308A";ctx.fill();
+}
+
+[dDEl,dPEl,dHEl].forEach(el=>el.addEventListener("input",()=>drawPlot()));
+window.addEventListener("resize",()=>drawPlot());
+
+$("#run").addEventListener("click",()=>{
+  const btn=$("#run");
+  btn.disabled=true; btn.textContent="Searching…";
+  statusEl.textContent="Screening combinations…";
+  setTimeout(()=>{
+    const t0=performance.now();
+    RESULTS=search();
+    sortResults();
+    renderRows();
+    drawPlot(RESULTS[0]);
+    const ms=Math.round(performance.now()-t0);
+    statusEl.textContent=`${RESULTS.length.toLocaleString()} blends · ${DB.length} solvents · ${ms} ms`;
+    btn.disabled=false; btn.textContent="Find blends";
+  },20);
+});
+
+/* ---- custom database loader ---- */
+$("#loadDb").addEventListener("click",()=>$("#dbFile").click());
+$("#dbFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const txt=await f.text();
+  try{
+    let rows;
+    if(f.name.endsWith(".json")) rows=JSON.parse(txt);
+    else rows=txt.trim().split(/\r?\n/).slice(1).map(l=>{
+      const c=l.split(",");
+      return [c[0].trim(),c[1].trim(),+c[2],+c[3],+c[4],+c[5],+c[6],+(c[7]||0)];
+    });
+    rows=rows.filter(r=>r.length>=7&&isFinite(r[2])&&isFinite(r[3])&&isFinite(r[4]));
+    if(!rows.length) throw new Error("no valid rows");
+    DB=rows;
+    $("#dbNote").textContent=`Loaded ${DB.length} solvents from ${f.name}.`;
+    RESULTS=[]; renderRows(); drawPlot();
+    statusEl.textContent="Database replaced — run a new search";
+  }catch(err){
+    $("#dbNote").textContent="That file could not be read. Expected columns: name, CAS, dD, dP, dH, molar volume, health, green.";
+  }
+});
+
+drawPlot();
+</script>
+</body>
+</html>

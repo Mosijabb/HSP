@@ -1,0 +1,92 @@
+' ============================================================================
+' Transcription of the VB.NET code excerpt printed in:
+'   Jabbari M, Lundin M, Hatamvand M, Skrifvars M, Taherzadeh M (2018).
+'   Computer-Aided Theoretical Solvent Selection using the Simplex Method Based
+'   on Hansen Solubility Parameters (HSPs). J Inform Tech Softw Eng 8: 242.
+'   doi:10.4172/2165-7866.1000242   (pages 3-4, "The solution: the program's codes")
+'
+' The full original source (Visual Studio project, 234-solvent database with
+' CAS and NFPA health index) was NOT available during the audit. This file is a
+' transcription of the excerpt only; line breaks and indentation are restored,
+' identifiers and expressions are as printed. It is not compilable on its own.
+' Library: Microsoft.SolverFoundation.Services.dll
+' Arrays D(), P(), H() hold dD, dP, dH of every solvent; FD, FP, FH the target.
+' ============================================================================
+
+' --- Counting the combinations (variable "Processes") -----------------------
+Processes = 0
+For i = 0 To NumberOfSolventsInDB - 4
+    For j = i + 1 To NumberOfSolventsInDB - 3
+        Processes = Processes + 1
+    Next
+Next
+For i = 0 To NumberOfSolventsInDB - 3
+    For j = i + 1 To NumberOfSolventsInDB - 2
+        Processes = Processes + 1
+    Next
+Next
+For i = 0 To NumberOfSolventsInDB - 2
+    For j = i + 1 To NumberOfSolventsInDB - 1
+        Processes = Processes + 1
+    Next
+Next
+' AUDIT NOTE: with NumberOfSolventsInDB = 234 these loops count
+'   231*232/2 + 232*233/2 + 233*234/2 = 26,796 + 27,028 + 27,261 = 81,085,
+' which is exactly the "81,085 different combinations" reported in both papers.
+' The sets screened are therefore {i, j, j+1, j+2} (4-solvent), {i, j, j+1}
+' (3-solvent) and {i, j} (2-solvent) in database row order - a subset of the
+' C(234,4) + C(234,3) + C(234,2) = 121,747,626 + 2,108,184 + 27,261 possible sets.
+
+' --- The core part of the program (four-solvent mixture) --------------------
+Dim solver = SolverContext.GetContext()
+Dim model = solver.CreateModel()
+Dim x1 = New Decision(Domain.RealNonnegative, "QuantA" & i & j)
+Dim x2 = New Decision(Domain.RealNonnegative, "QuantB" & i & j)
+Dim x3 = New Decision(Domain.RealNonnegative, "QuantC" & i & j)
+Dim x4 = New Decision(Domain.RealNonnegative, "QuantD" & i & j)
+model.AddDecisions(x1, x2, x3, x4)
+model.AddGoal("Goal" & i & j, GoalKind.Minimize,
+    4 * (D(i) * x1 + D(j) * x2 + D(j + 1) * x3 + D(j + 2) * x4 - FD) * (D(i) * x1 + D(j) * x2 + D(j + 1) * x3 + D(j + 2) * x4 - FD) +
+        (P(i) * x1 + P(j) * x2 + P(j + 1) * x3 + P(j + 2) * x4 - FP) * (P(i) * x1 + P(j) * x2 + P(j + 1) * x3 + P(j + 2) * x4 - FP) +
+        (H(i) * x1 + H(j) * x2 + H(j + 1) * x3 + H(j + 2) * x4 - FH) * (H(i) * x1 + H(j) * x2 + H(j + 1) * x3 + H(j + 2) * x4 - FH))
+model.AddConstraint("sigmaN" & i & j, x1 + x2 + x3 + x4 = 1)
+model.AddConstraint("rangeX1" & i & j, x1 <= MaximumPercentageOfComponent)
+model.AddConstraint("rangeX2" & i & j, x2 <= MaximumPercentageOfComponent)
+model.AddConstraint("rangeX3" & i & j, x3 <= MaximumPercentageOfComponent)
+model.AddConstraint("rangeX4" & i & j, x4 <= MaximumPercentageOfComponent)
+solver.Solve()
+n1 = x1.GetDouble()
+n2 = x2.GetDouble()
+n3 = x3.GetDouble()
+n4 = x4.GetDouble()
+R = 4 * (D(i) * n1 + D(j) * n2 + D(j + 1) * n3 + D(j + 2) * n4 - FD) * (D(i) * n1 + D(j) * n2 + D(j + 1) * n3 + D(j + 2) * n4 - FD) +
+        (P(i) * n1 + P(j) * n2 + P(j + 1) * n3 + P(j + 2) * n4 - FP) * (P(i) * n1 + P(j) * n2 + P(j + 1) * n3 + P(j + 2) * n4 - FP) +
+        (H(i) * n1 + H(j) * n2 + H(j + 1) * n3 + H(j + 2) * n4 - FH) * (H(i) * n1 + H(j) * n2 + H(j + 1) * n3 + H(j + 2) * n4 - FH)
+' "...we calculated the square root of R (RA) and compared with the square root
+'  of Rlimite..."  (Rlimite = highest accepted RA, user input; 0.2 in both papers)
+If R <= Rlimite Then
+    ' copy the results to listview
+End If
+
+' --- The sweeping loops ------------------------------------------------------
+For i = 0 To NumberOfSolventsInDB - 4
+    For j = i + 1 To NumberOfSolventsInDB - 3
+        ' the core part of the program (4 components)
+    Next
+Next
+For i = 0 To NumberOfSolventsInDB - 3
+    For j = i + 1 To NumberOfSolventsInDB - 2
+        ' the core part of the program (3 components)
+    Next
+Next
+For i = 0 To NumberOfSolventsInDB - 2
+    For j = Me.i + 1 To NumberOfSolventsInDB - 1
+        ' the core part of the program (2 components)
+    Next
+Next
+
+' --- Post-processing described in the text (no code printed) ----------------
+'  * Health  = volume-fraction-weighted NFPA health index of the components
+'  * dP ("ΔP") = max(dP) - min(dP) over the components (miscibility heuristic);
+'    a user limit was applied (8 in the PA11 paper)
+'  * Results sorted by ΔP, then R, then health index.

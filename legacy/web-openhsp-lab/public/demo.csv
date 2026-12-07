@@ -1,0 +1,7 @@
+name,delta_D,delta_P,delta_H,units,source,license,method,notes
+Demo A · dispersion-rich,18,3,4,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
+Demo B · polar-rich,16,15,6,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
+Demo C · hydrogen-rich,16,7,18,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
+Demo D · balanced,17.5,9,8,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
+Demo E · low-polarity,15,2,3,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
+Demo F · high-cohesion,20,12,14,MPa^0.5,OpenHSP Lab fictional demonstration,CC0-1.0,Invented for software demonstration,Fictional substance. No chemical recommendation.
