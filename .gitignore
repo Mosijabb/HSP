@@ -1,3 +1,16 @@
+# Node / Vite build output
+node_modules/
+dist/
+coverage/
+.vercel/
+*.local
+test-results/
+playwright-report/
+
+# Python (scripts/, legacy/)
+__pycache__/
+.venv/
+
 # .NET build output
 bin/
 obj/

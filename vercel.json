@@ -21,7 +21,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(sw.js|workbox-(.*).js|manifest.webmanifest|index.html)",
+      "source": "/(sw\\.js|workbox-.*\\.js|manifest\\.webmanifest|index\\.html)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ]
