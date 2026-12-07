@@ -1,0 +1,114 @@
+# Decision log
+
+Scientific and engineering decisions, recorded as they are made. **[User]** marks a
+decision the user made in answer to a question (2026-12-07). Every other decision was
+taken by the developer and can be revisited.
+
+## Scientific
+
+### D1. Sphere-fitting objective [User]
+The default is the Hansen/HSPiP desirability fit:
+
+- For each solvent *i*: Aᵢ = 1 if it is classified correctly.
+- A good solvent outside the sphere: Aᵢ = exp(−(Ra − R₀)).
+- A bad solvent inside the sphere: Aᵢ = exp(−(R₀ − Ra)).
+- DATAFIT = (Π Aᵢ)^(1/n), which is maximized.
+- When several fits are equally good, the smallest R₀ is chosen.
+
+This matches HSPiPy 1.1.8 (`hspipy/core/utils.py`, MIT), which mirrors Hansen's SPHERE
+program (Hansen 2007, ch. 1). The legacy v2.1 objective (misclassified count + 0.01·R₀,
+binary labels, "inside" meaning Ra ≤ R₀) can be selected to reproduce old fits.
+
+### D2. Graded scores in the desirability fit
+The spec allows scores between 0 and 1; HSPiPy turns them into 0/1. Here a score s ∈ [0, 1]
+is used as an exponent weight: Aᵢ = A_good^s · A_bad^(1−s). Written out:
+
+log Aᵢ = −s·max(0, Ra − R₀) − (1 − s)·max(0, R₀ − Ra)
+
+This gives exactly the standard function at s = 0 and s = 1. An intermediate score (for
+example 0.5, "partial or swelling") pulls that solvent toward the sphere surface. In
+legacy-objective mode, s ≥ 0.5 counts as good.
+
+### D3. Exact R₀ for a fixed centre (fitting)
+For a fixed centre, log DATAFIT(R₀) is concave and piecewise linear in R₀. Its slope is
+(Σ over solvents with Ra > R₀ of sᵢ − Σ over solvents with Ra < R₀ of (1 − sᵢ)) / n, which
+never increases as R₀ grows. So the best R₀ is found exactly from the sorted distances.
+The global search (seeded differential evolution, then a Nelder–Mead polish) therefore only
+has to cover the 3D centre. The legacy objective's R₀ is also found exactly, by checking
+its breakpoints. The fit is deterministic (seeded PRNG).
+
+### D4. Blend ranking [User]
+- Blends are ranked by Ra (equivalently RED), smallest first.
+- ΔP (max δP − min δP of the components; the papers' miscibility heuristic) is shown as a
+  column, with an optional max-ΔP filter.
+- A "legacy order" sort (ΔP → Ra → health index) reproduces the papers and v2.1.
+- Blends with Ra > R₀ are *not* discarded by default. An optional max-Ra / max-RED filter
+  reproduces the legacy behaviour.
+
+### D5. Legacy health index [User]
+The φ-weighted NFPA health index (Σφᵢ·NFPAᵢ) and v2.1's green score are computed in
+`src/core/legacy.ts`. The health index appears only as an optional column, labelled
+"Legacy health index (φ-weighted NFPA, Jabbari 2018)", which is off by default and carries
+a caveat. Hazards in the main UI are per-solvent flags plus a per-blend compliance list.
+
+### D6. Legacy-only extras [User]
+Three legacy features are ported as opt-in features marked experimental:
+
+- **Temperature correction:** v2.1's exponential form, with α = 1×10⁻³ K⁻¹ by default; a
+  per-solvent α is used if one is supplied.
+- **Evaporation path:** v2.1's first-order model, φᵢ(t) ∝ φᵢ⁰·e^(−12·Eᵢ·t).
+- **Immiscible-pair filter:** a user-editable list, seeded with the 24 v2.1 pairs.
+
+### D7. Exact solver for each fixed solvent set
+Minimizing Ra² for a fixed set, subject to Σφ = 1 and loᵢ ≤ φᵢ ≤ hiᵢ, is a convex QP. It
+is solved exactly by checking every face: each component is free, at its lower bound, or
+at its upper bound (3ⁿ cases, n ≤ 4). On each face the equality-constrained least-squares
+KKT system is solved, and the best feasible point wins. Faces with a singular system are
+skipped; this is safe because their minimum is also reached on a lower-dimensional face
+that is checked anyway.
+
+This is the same problem L0, L1, L2 and L3 solve, so it reproduces their results to within
+their own solver accuracy. It is never worse: on PA11 (2019), Ra is always ≤ the published
+R.
+
+### D8. Exhaustive enumeration
+Every C(n, k) subset of the user's candidate pool is evaluated (k = 2…4), with progress
+reporting and cancellation in a Web Worker. Two legacy behaviours are not reproduced: L0's
+index-adjacent enumeration (81,085 sets) and L2's heuristic search for 4-component blends.
+
+### D9. Per-component fraction limits are constraints
+Min/max fractions are bounds inside the QP, so the optimum respects them. L2 instead
+rejected any optimum that broke them, which is wrong.
+
+### D10. RED classification
+- **Good:** RED < 1 − b.
+- **Borderline:** |RED − 1| ≤ b.
+- **Poor:** RED > 1 + b.
+
+The band half-width b defaults to 1×10⁻⁹, which is exactly the spec's "RED = 1" up to
+floating-point error. It can be set in Settings, for example 0.05 to mark a visible
+borderline band.
+
+## Engineering
+
+### E1. Legacy sources
+The originals were not in the repo. They were reconstructed from the user's Claude data
+export (the desktop and Hansen Solvent Finder versions) and from `~/Documents/Codex`
+(OpenHSP Lab). See `legacy/README.md`. The originals were copied, not moved.
+
+### E2. TypeScript 6.0
+TypeScript 6.0.x is used rather than 7.0, because `typescript-eslint` 8.74 supports only
+TypeScript below 6.1. `baseUrl` was dropped because it is deprecated in TS 6.
+
+### E3. Plotly bundle
+`react-plotly.js/factory` is used with `plotly.js-dist-min`, so the full plotly.js source
+is not bundled. Charts are loaded lazily.
+
+### E4. shadcn/ui
+The `radix-nova` style is used with the `cn` helper package published by shadcn (it
+replaces clsx + tailwind-merge). The `next-themes` dependency was removed; the app passes
+the theme itself.
+
+### E5. Git
+The repository was created for this project, and `main` holds one commit per build step
+at the user's request.

@@ -1,0 +1,11 @@
+legacy/
+dist/
+dev-dist/
+coverage/
+node_modules/
+package-lock.json
+playwright-report/
+test-results/
+src/data/solvents.json
+src/core/__fixtures__/
+*.md
