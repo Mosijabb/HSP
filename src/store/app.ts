@@ -4,7 +4,8 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { BlendResult, HSP } from '@/core';
+import type { BlendResult, FitObjective, FitResult, HSP } from '@/core';
+import type { TestRow } from '@/lib/types';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 export type ColorBy = 'red' | 'class';
@@ -43,6 +44,12 @@ interface AppState {
   selectedId: string | null;
   blendOverlay: BlendOverlay | null;
   inspectorOpen: boolean;
+  /** Fit page draft. */
+  fitRows: TestRow[];
+  fitName: string;
+  fitObjective: FitObjective;
+  fitSeed: number;
+  fitResult: FitResult | null;
 
   set: (patch: Partial<AppState>) => void;
   setHovered: (id: string | null) => void;
@@ -75,6 +82,11 @@ export const useApp = create<AppState>()(
       selectedId: null,
       blendOverlay: null,
       inspectorOpen: true,
+      fitRows: [],
+      fitName: 'Untitled test set',
+      fitObjective: 'desirability',
+      fitSeed: 42,
+      fitResult: null,
       set: (patch) => set(patch),
       setHovered: (id) => set((s) => (s.hoveredId === id ? s : { hoveredId: id })),
       select: (id) => set((s) => ({ selectedId: id, inspectorOpen: id ? true : s.inspectorOpen })),
@@ -97,6 +109,10 @@ export const useApp = create<AppState>()(
         showBlends: s.showBlends,
         topN: s.topN,
         inspectorOpen: s.inspectorOpen,
+        fitRows: s.fitRows,
+        fitName: s.fitName,
+        fitObjective: s.fitObjective,
+        fitSeed: s.fitSeed,
       }),
     },
   ),

@@ -186,6 +186,52 @@ describe('fitSphere – desirability (default)', () => {
   });
 });
 
+describe('reference: Abbott (2013) HSP_Calculations.xlsx, "HSP Sphere" example', () => {
+  // 22 scored solvents and the sphere found there by Excel Solver: (18.2002, 9.6375, 8.2316),
+  // R 7.0563, Fit 1, nothing wrongly inside or outside. Solvent values as in that workbook.
+  const G = 1;
+  const B = 0;
+  const data: FitPoint[] = (
+    [
+      ['Acetone', 15.5, 10.4, 7, G],
+      ['Acetonitrile', 15.3, 18, 6.1, B],
+      ['Benzene', 18.4, 0, 2, B],
+      ['Chloroform', 17.8, 3.1, 5.7, G],
+      ['m-Cresol', 18.5, 6.5, 13.7, G],
+      ['Cyclohexane', 16.8, 0, 0.2, B],
+      ['Diethyl ether', 14.5, 2.9, 4.6, B],
+      ['DMSO', 18.4, 16.4, 10.2, G],
+      ['1,4-Dioxane', 17.5, 1.8, 9, B],
+      ['1,3-Dioxolane', 18.1, 6.6, 9.3, G],
+      ['Ethanol', 15.8, 8.8, 19.4, B],
+      ['Ethyl acetate', 15.8, 5.3, 7.2, G],
+      ['Hexane', 14.9, 0, 0, B],
+      ['Isopropyl ether', 15.1, 3.2, 3.2, B],
+      ['Methanol', 14.7, 12.3, 22.3, B],
+      ['MEK', 16, 9, 5.1, G],
+      ['NMP', 18, 12.3, 7.2, G],
+      ['Methylene chloride', 17, 7.3, 7.1, G],
+      ['DMF', 17.4, 13.7, 11.3, G],
+      ['THF', 16.8, 5.7, 8, G],
+      ['Toluene', 18, 1.4, 2, B],
+      ['Xylene', 17.6, 1, 3.1, B],
+    ] as const
+  ).map(([name, d, p, h, score]) => ({ name, hsp: [d, p, h] as HSP, score }));
+
+  it("Abbott's sphere is a perfect fit under our DATA FIT", () => {
+    const ev = evaluateSphere(data, [18.2002, 9.6375, 8.2316], 7.0564);
+    expect(ev.dataFit).toBeCloseTo(1, 9);
+    expect(ev.misclassified).toHaveLength(0);
+  });
+
+  it('our fit is also perfect, and its R0 is no larger (smallest-sphere tie-break)', () => {
+    const fit = fitSphere(data);
+    expect(fit.dataFit).toBeGreaterThan(1 - 1e-6);
+    expect(fit.misclassified).toHaveLength(0);
+    expect(fit.r0).toBeLessThanOrEqual(7.0564 + 1e-6);
+  });
+});
+
 describe('evaluateSphere', () => {
   it('lists exactly the misclassified solvents for a given sphere', () => {
     const pts: FitPoint[] = [

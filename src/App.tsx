@@ -9,6 +9,8 @@ import { useApplyTheme } from '@/lib/theme';
 import { useApp } from '@/store/app';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { Placeholder } from '@/pages/Placeholder';
+import { FitPage } from '@/pages/FitPage';
+import { FitHelp } from '@/components/HelpPanels';
 
 const TITLES: Record<Route, string> = {
   explore: 'Explore',
@@ -44,6 +46,8 @@ function page(route: Route): { body: ReactNode; inspector?: ReactNode } {
   switch (route) {
     case 'explore':
       return { body: <ExplorePage />, inspector: <ExploreInspector /> };
+    case 'fit':
+      return { body: <FitPage />, inspector: <FitHelp /> };
     default:
       return { body: <Placeholder title={TITLES[route]} /> };
   }

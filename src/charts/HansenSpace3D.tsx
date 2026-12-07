@@ -51,6 +51,11 @@ interface Props {
   onHover?: (id: string | null) => void;
   onSelect?: (id: string) => void;
   onGraphDiv?: (gd: HTMLElement) => void;
+  /** Legend labels per class (e.g. test scores on the Fit page). */
+  classLabels?: Record<REDClass, string>;
+  /** Points to mark with a ring, e.g. misclassified solvents. */
+  ringIds?: string[];
+  ringLabel?: string;
 }
 
 const fmt = (v: number) => v.toFixed(2);
@@ -163,7 +168,7 @@ function HansenSpace3DImpl(props: Props) {
         if (!pts.length) continue;
         traces.push(
           pointTrace(pts, scaled, {
-            name: `${RED_LABEL[cls]} (${pts.length})`,
+            name: `${(props.classLabels ?? RED_LABEL)[cls]} (${pts.length})`,
             marker: {
               size: cls === 'poor' ? 3 : 4.5,
               color: t.red[cls],
@@ -234,6 +239,23 @@ function HansenSpace3DImpl(props: Props) {
         hovertemplate: '%{text}<extra></extra>',
       } as Data);
     }
+    // ring markers (e.g. misclassified solvents in a fit)
+    if (props.ringIds?.length) {
+      const ring = points.filter((p) => props.ringIds!.includes(p.id));
+      const c = ring.map((p) => plotCoords(p.hsp, scaled));
+      traces.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: c.map((v) => v[0]),
+        y: c.map((v) => v[1]),
+        z: c.map((v) => v[2]),
+        marker: { symbol: 'square-open', size: 10, color: t.ink, line: { width: 2, color: t.ink } },
+        name: `${props.ringLabel ?? 'Marked'} (${ring.length})`,
+        customdata: ring.map((p) => p.id),
+        text: ring.map(hoverText),
+        hovertemplate: '%{text}<extra></extra>',
+      } as Data);
+    }
     return traces;
   }, [
     points,
@@ -244,6 +266,9 @@ function HansenSpace3DImpl(props: Props) {
     props.sphereOpacity,
     props.showLabels,
     props.blends,
+    props.classLabels,
+    props.ringIds,
+    props.ringLabel,
     t,
     publication,
   ]);
