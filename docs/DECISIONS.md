@@ -89,6 +89,38 @@ The band half-width b defaults to 1×10⁻⁹, which is exactly the spec's "RED 
 floating-point error. It can be set in Settings, for example 0.05 to mark a visible
 borderline band.
 
+### D11. Target-set (selective) objective
+The objective is the worst-case selectivity margin:
+
+S = min( minₐ(1 − RED_a), min_b(RED_b − 1) )
+
+where *a* runs over the materials to dissolve and *b* over the materials to leave
+undissolved. It is maximized.
+
+- S > 0 exactly when the blend is selective, and maximizing S balances both requirements.
+- The first candidate tried, min RED_b − max RED_a, was rejected because it rewarded
+  solvents that are far from *both* materials (found by a test).
+- S is not concave, so the optimum for each set is found by a lattice scan (resolution
+  1/60, 1/24 or 1/12 for 2, 3 or 4 components) followed by a pairwise-transfer pattern
+  search. It is exact for single solvents and accurate to the lattice resolution plus a
+  local polish for blends. The UI labels it as heuristic.
+
+### D12. Structure-based HSP prediction is not ported
+The legacy `predict.html` (RDKit-WASM plus a ridge-refitted Hoftyzer–Van Krevelen
+model) stays in `/legacy`. Spec §10 puts prediction out of scope, and the model's
+training data, applicability domain and validation have not been audited.
+`predictHSP(smiles)` is a stub that throws "not implemented".
+
+### D13. Solvents with no boiling point under a boiling-point constraint
+When a bp limit is active, a candidate with no bp is excluded, and the exclusion list
+says so ("boiling point unknown"). Likewise, with a cost weight > 0, a candidate with no
+cost is excluded.
+
+### D14. Single solvents and the global fraction limits
+The global min/max fraction limits apply to the components of blends; single solvents
+(k = 1) are exempt. A solvent's own max-fraction cap still applies, so a solvent capped
+at 30 % is never proposed on its own.
+
 ## Engineering
 
 ### E1. Legacy sources

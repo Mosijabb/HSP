@@ -186,6 +186,18 @@ so it reproduces every legacy result to within that solver's own accuracy (see �
 8. **Mixture hazard scores.** L0, L1 and L2 report a φ-weighted NFPA "health index", and L1
    also a "green score". Averaging an ordinal hazard scale has no toxicological basis. The
    user's earlier OpenHSP brief said not to do this, and L3 removed it.
+9. **L2 four-component geometry is wrong (found in step 3).** `baryTetra` applies
+   Cramer's rule to the transposed system: it solves M·c = r where Mᵀ·c = r is needed. So
+   its "target inside the tetrahedron" test and its weights are unreliable. In a
+   randomized comparison, 20 of 1,000 four-component sets gave a worse blend than the
+   true optimum, by up to 1.7 MPa½. Binaries and ternaries are exact.
+10. **L1 fit display (found in step 3).** v2.1 computes accuracy at the unrounded optimum
+    but returns δD/δP/δH/R₀ rounded to 2 decimals. Its objective puts R₀ just above a
+    boundary solvent, so in the three golden cases the displayed sphere misclassifies 3–4
+    of 30 solvents while the label says "Accuracy = 100 %".
+11. **L1 degenerate sets.** Because of the duplicated "Diacetone alcohol" row, sets
+    containing both copies have non-unique optimal compositions. Any split between the
+    two rows gives the same Ra.
 
 ## 6. Reference cases verified during the audit
 
@@ -208,6 +220,17 @@ running the legacy functions unchanged (`scripts/legacy/`).
 - **L2 web:** the closest-point geometry for segments, triangles and tetrahedra (must agree
   with the exact solver to 1e-9).
 - **L3:** the 20 OpenHSP Lab tests (known optima, bounds, degeneracy, dense grid).
+
+### Reproduction status (step 3, `npm test`)
+
+| Lineage | Test file | Cases | Result |
+|---|---|---|---|
+| L0 (PA11 paper) | `src/core/reference.test.ts` | 20 ternary blends | Composition within 0.5 pp; Ra ≤ published R; health index and ΔP exact |
+| L1 `find_solvents` | `src/core/legacy.test.ts` | 6 searches (2- and 3-component; temperature correction; exclusions; ΔP, NFPA and GHS filters) | Same blends in the same order; Ra never worse (Δ < 1e-3); ΔP exact |
+| L1 `fit_hsp_sphere` | `src/core/legacy.test.ts` | 3 labelled sets | Legacy objective never worse; accuracy ≥ v2.1 |
+| L1 evaporation path | `src/core/legacy.test.ts` | 60-step path | Matches to 1e-10 |
+| L2 geometry | `src/core/qp.test.ts` | 60 random sets | 2–3 components agree to 1e-7; 4 components never worse (see §5.9) |
+| L3 solver | `src/core/qp.test.ts` | 60 random sets, with and without bounds | Agrees to 1e-9 |
 
 ## 7. Conflicts with the new spec (§3) that need a decision
 
