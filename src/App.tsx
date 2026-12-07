@@ -1,18 +1,19 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/components/AppShell';
+import { PwaPrompt } from '@/components/PwaPrompt';
 import { DisplaySettings, SolventDetails } from '@/components/Inspector';
 import { useDatabaseReady, useMaterials, useSolvents, useTarget } from '@/hooks/useData';
-import { useRoute, type Route } from '@/lib/router';
+import { navigate, ROUTES, useRoute, type Route } from '@/lib/router';
 import { useApplyTheme } from '@/lib/theme';
 import { useApp } from '@/store/app';
 import { ExplorePage } from '@/pages/ExplorePage';
-import { Placeholder } from '@/pages/Placeholder';
 import { FitPage } from '@/pages/FitPage';
 import { OptimizePage } from '@/pages/OptimizePage';
 import { LibraryPage } from '@/pages/LibraryPage';
 import { ProjectsPage } from '@/pages/ProjectsPage';
+import { AboutPage } from '@/pages/AboutPage';
 import { FitHelp, OptimizeHelp } from '@/components/HelpPanels';
 
 const TITLES: Record<Route, string> = {
@@ -57,14 +58,30 @@ function page(route: Route): { body: ReactNode; inspector?: ReactNode } {
       return { body: <LibraryPage /> };
     case 'projects':
       return { body: <ProjectsPage /> };
-    default:
-      return { body: <Placeholder title={TITLES[route]} /> };
+    case 'about':
+      return { body: <AboutPage /> };
   }
+}
+
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= ROUTES.length) {
+        e.preventDefault();
+        navigate(ROUTES[n - 1]!);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 }
 
 export function App() {
   const mode = useApplyTheme();
   const route = useRoute();
+  useShortcuts();
   const { ready, error } = useDatabaseReady();
   const { body, inspector } = page(route);
   return (
@@ -83,6 +100,7 @@ export function App() {
         )}
       </AppShell>
       <Toaster theme={mode} position="bottom-right" />
+      <PwaPrompt />
     </TooltipProvider>
   );
 }

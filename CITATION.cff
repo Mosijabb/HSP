@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the method papers listed under
+  "references" and the software version you used.
+title: HSP Solvent Optimizer
+version: 3.0.0
+date-released: '2026-12-07' # TODO: set to the actual release date
+type: software
+license: MIT
+repository-code: 'https://github.com/Mosijabb/hsp-solvent-optimizer' # TODO: confirm repository URL
+url: 'https://TODO.example' # TODO: deployed app URL
+abstract: >-
+  Client-side web application for Hansen solubility parameter (HSP) work:
+  solvent ranking by RED, sphere fitting from solvent tests (HSPiP-style
+  desirability), exact constrained optimization of 2-4 component solvent
+  blends, target-set (selective) solvent search, and publication-quality
+  visualization.
+keywords:
+  - Hansen solubility parameters
+  - solvent selection
+  - solvent blends
+  - polymer solubility
+authors:
+  - family-names: Jabbari
+    given-names: Mostafa
+    orcid: 'https://orcid.org/TODO-0000-0000-0000' # TODO: ORCID
+    affiliation: 'TODO' # TODO: current affiliation
+references:
+  # TODO: verify all fields against the published versions.
+  - type: article
+    title: >-
+      Computer-Aided Theoretical Solvent Selection using the Simplex Method
+      Based on Hansen Solubility Parameters (HSPs)
+    authors:
+      - family-names: Jabbari
+        given-names: Mostafa
+      - family-names: Lundin
+        given-names: Magnus
+      - family-names: Hatamvand
+        given-names: Mohammad
+      - family-names: Skrifvars
+        given-names: Mikael
+      - family-names: Taherzadeh
+        given-names: Mohammad
+    journal: Journal of Information Technology & Software Engineering
+    volume: 8
+    issue: 4
+    start: 242 # article number
+    year: 2018
+    doi: 10.4172/2165-7866.1000242
+  - type: article
+    title: Finding Solvent for Polyamide 11 Using a Computer Software
+    authors:
+      - family-names: Jabbari
+        given-names: Mostafa
+      - family-names: Lundin
+        given-names: Magnus
+      - family-names: Bahadorikhalili
+        given-names: Saeed
+      - family-names: Skrifvars
+        given-names: Mikael
+      - family-names: Taherzadeh
+        given-names: Mohammad J.
+    journal: Zeitschrift für Physikalische Chemie
+    volume: 'TODO' # TODO: volume
+    issue: 'TODO' # TODO: issue
+    start: 'TODO' # TODO: first page
+    end: 'TODO' # TODO: last page
+    year: 2019
+    doi: 10.1515/zpch-2018-1299

@@ -61,7 +61,7 @@ export function NumberField({
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <Label htmlFor={id} className="text-xs text-muted-foreground">
         {label}
-        {unit ? <span className="ml-1 font-normal opacity-80">({unit})</span> : null}
+        {unit ? <span className="ml-1 font-normal">({unit})</span> : null}
       </Label>
       <Input
         id={id}

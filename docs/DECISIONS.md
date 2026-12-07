@@ -161,3 +161,24 @@ the theme itself.
 ### E5. Git
 The repository was created for this project, and `main` holds one commit per build step
 at the user's request.
+
+### E6. PWA, routing and security headers
+- **PWA:** `vite-plugin-pwa` with the "prompt" update strategy: a toast offers a reload,
+  so the app never reloads unexpectedly. Plotly (4.6 MB) and the PDF fonts are precached,
+  so everything, including the report, works offline.
+- **Routing:** hash routing (`#/explore`), so no server rewrites are needed.
+- **CSP:** `script-src 'self'` with no `unsafe-eval`. Plotly's 3-D, 2-D and ternary traces
+  were verified to work under it with the smoke test and manual flows. `style-src` allows
+  `'unsafe-inline'` because Plotly injects styles.
+
+### E7. PDF report
+- **Text:** jsPDF with an embedded DejaVu Sans font, lazy-loaded only for reports, so that
+  δ, ½, Σ, ≥ and subscripts render.
+- **Figures:** rendered off-screen with the same chart components in publication style,
+  then rasterised with `Plotly.toImage`.
+
+### E8. Accessibility
+- **Audit:** axe-core (WCAG 2 A/AA) reports 0 violations on all six pages in light and
+  dark mode. Plotly internals are excluded; every chart has a table-view equivalent.
+- **Keyboard:** a skip link, keyboard row navigation in tables, and Alt+1…6 for pages.
+

@@ -55,7 +55,7 @@ export function ThemedPlot({
     [onGraphDiv],
   );
   return (
-    <div role="img" aria-label={ariaLabel} className="h-full w-full">
+    <div role="figure" aria-label={ariaLabel} className="h-full w-full">
       <Suspense
         fallback={
           <div className="grid h-full place-items-center text-sm text-muted-foreground">
