@@ -14,6 +14,30 @@ IndexedDB and in files you export. It installs as a PWA and works offline.
 > ⚠ **Values in the default solvent database must be verified against the primary
 > source before publication use.** See [`docs/DATA.md`](docs/DATA.md).
 
+## Status and next steps
+
+**Status (2026-12-08):** Ready to ship; not yet ready for publication use — v3.0.0 is
+feature-complete, all 261 unit tests pass, and `main` is on GitHub (`Mosijabb/hsp`) for a
+static Vercel deploy. The live URL is not recorded in the repo, and 42 solvent rows in the
+default database are single-source and not yet cross-checked.
+
+**Next steps**, in order:
+1. Confirm the Vercel production deploy, then check the CSP headers, an offline reload and
+   the PWA install on the live site (owner).
+2. Verify the 42 single-source solvent rows (Library → filter "Not cross-checked") against
+   the primary sources before any publication use (owner; procedure in
+   [`docs/DATA.md`](docs/DATA.md)).
+3. Fill in the TODO fields in [`CITATION.cff`](CITATION.cff): ORCID, affiliation, the 2019
+   paper's volume, issue and pages, release date, app URL, and the repository URL, which
+   still points at `hsp-solvent-optimizer` (owner).
+4. Clear or recompute `crossChecked` when a CSV import changes a default row's values
+   (low priority, cosmetic).
+5. Optional: curated polymer R0 values, bootstrap uncertainty for fitted spheres, and a
+   faster exact 4-component solver.
+
+Details: [AUDIT_REPORT.md](AUDIT_REPORT.md) · [REPORT.md](REPORT.md) (build report, open
+items in section 6)
+
 ## Screenshots
 
 | Explore (3-D Hansen space) | Explore, dark mode (3-D Hansen space) |
@@ -44,8 +68,8 @@ classes are also encoded by marker symbol.
 
 ## Science
 
-The core is pure TypeScript in [`src/core`](src/core): 236 tests in total, with 98.6 %
-statement coverage of `src/core`. Units are MPa½ throughout.
+The core is pure TypeScript in [`src/core`](src/core): 261 unit tests in total (209 of
+them on the core), with 98.5 % statement coverage of `src/core`. Units are MPa½ throughout.
 
 ```
 Ra² = 4(δD₁−δD₂)² + (δP₁−δP₂)² + (δH₁−δH₂)²        RED = Ra / R0
@@ -66,12 +90,21 @@ Ra² = 4(δD₁−δD₂)² + (δP₁−δP₂)² + (δH₁−δH₂)²        R
 
 ## Setup
 
-Requires Node.js ≥ 22.12 (developed with Node 24).
+Full setup from a fresh clone, including services and deploy: [SETUP.md](SETUP.md)
+
+Requires Node.js ≥ 22.12 (developed with Node 24). There is no backend, database or
+environment variable to set up.
 
 ```sh
 npm ci
 npm run dev          # http://localhost:5173
+npm run check        # typecheck, lint, format check, unit tests
+npm run build        # production build in dist/
 ```
+
+For the e2e tests, run `npx playwright install chromium` once. `npm run test:e2e` builds
+the app and serves it with `vite preview` on port 4173; set `PW_PORT` if that port is
+taken.
 
 ### Scripts
 
