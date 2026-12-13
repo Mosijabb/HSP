@@ -32,7 +32,7 @@ export default defineConfig({
         short_name: 'HSP Optimizer',
         description:
           'Hansen solubility parameter solvent selection, sphere fitting and blend optimization. Runs entirely in your browser.',
-        theme_color: '#0f172a',
+        theme_color: '#121619',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/#/explore',

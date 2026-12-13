@@ -14,6 +14,8 @@ interface Props {
   gt?: number;
   step?: number;
   className?: string;
+  inputClassName?: string;
+  labelClassName?: string;
   hint?: string;
 }
 
@@ -32,6 +34,8 @@ export function NumberField({
   gt,
   step = 0.1,
   className,
+  inputClassName,
+  labelClassName,
   hint,
 }: Props) {
   const id = useId();
@@ -59,7 +63,7 @@ export function NumberField({
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+      <Label htmlFor={id} className={cn('text-xs text-muted-foreground', labelClassName)}>
         {label}
         {unit ? <span className="ml-1 font-normal">({unit})</span> : null}
       </Label>
@@ -70,7 +74,7 @@ export function NumberField({
         step={step}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
-        className="h-8 font-mono text-sm tabular-nums"
+        className={cn('h-8 font-mono text-sm tabular-nums', inputClassName)}
         onChange={(e) => {
           const s = e.target.value;
           setText(s);

@@ -22,6 +22,11 @@ export const PLANES: Record<Plane, { x: 0 | 1 | 2; y: 0 | 1 | 2; xLabel: string;
     PH: { x: 1, y: 2, xLabel: 'δP', yLabel: 'δH' },
   };
 
+/** Short axis label of a plane coordinate, e.g. "2δD" on Ra-scaled axes. */
+export function planeAxisLabel(component: 0 | 1 | 2, scaled: boolean): string {
+  return component === 0 ? (scaled ? '2δD' : 'δD') : component === 1 ? 'δP' : 'δH';
+}
+
 /** Axis title with units, honouring the Ra-scaled δD axis. */
 export function axisTitle(component: 0 | 1 | 2, scaled: boolean): string {
   if (component === 0) return scaled ? '2δD (MPa½)' : 'δD (MPa½)';

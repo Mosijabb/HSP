@@ -24,6 +24,7 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { Expand, Focus, Pause, Rotate3d, RotateCcw } from 'lucide-react';
 import type { BlendResult, HSP, REDClass, Sphere } from '@/core';
@@ -70,6 +71,11 @@ export interface SphereOverlay extends Sphere {
   color: string;
 }
 
+export interface SceneControl {
+  /** Turns the camera to a preset view. */
+  face: (preset: ViewPreset) => void;
+}
+
 export interface GroupStyle {
   key: string;
   label: string;
@@ -98,6 +104,13 @@ export interface HansenSpaceProps {
   /** Points to mark with a square, e.g. misclassified solvents. */
   ringIds?: string[];
   ringLabel?: string;
+  /** Controlled framing (shared with linked 2-D planes); internal state when omitted. */
+  framing?: Framing;
+  onFramingChange?: (f: Framing) => void;
+  /** Axis normal to a wall to light up (0 = δD wall, 1 = δP wall, 2 = δH floor). */
+  highlightWall?: 0 | 1 | 2 | null;
+  /** Filled with camera controls for linked views. */
+  controlRef?: RefObject<SceneControl | null>;
 }
 
 const AXIS_NAMES = ['dispersion', 'polar', 'hydrogen bonding'] as const;
@@ -156,7 +169,7 @@ interface ZoomPan {
 }
 const NO_ZOOM: ZoomPan = { zoom: 1, x: 0, y: 0 };
 
-function HansenSpace3DImpl(props: HansenSpaceProps) {
+function HansenSpace3DImpl({ controlRef, ...props }: HansenSpaceProps) {
   const { points, spheres, scaled, colorBy, tokens: t, publication, onHover, onSelect } = props;
   const uid = `hs${useId().replace(/[^\w-]/g, '')}`;
   const wrap = useRef<HTMLDivElement>(null);
@@ -165,7 +178,16 @@ function HansenSpace3DImpl(props: HansenSpaceProps) {
     publication || prefersReducedMotion() ? VIEW_PRESETS.iso : INTRO_FROM,
   );
   const [zp, setZp] = useState<ZoomPan>(NO_ZOOM);
-  const [framing, setFraming] = useState<Framing>('focus');
+  const [ownFraming, setOwnFraming] = useState<Framing>('focus');
+  const framing = props.framing ?? ownFraming;
+  const onFramingChange = props.onFramingChange;
+  const setFraming = useCallback(
+    (f: Framing) => {
+      setOwnFraming(f);
+      onFramingChange?.(f);
+    },
+    [onFramingChange],
+  );
   const [preset, setPreset] = useState<ViewPreset | null>('iso');
   const [spinning, setSpinning] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
@@ -704,6 +726,15 @@ function HansenSpace3DImpl(props: HansenSpaceProps) {
     setPreset(p);
     tweenTo(VIEW_PRESETS[p]);
   };
+  // camera control for linked views (e.g. a plane's "face this wall" button)
+  useEffect(() => {
+    if (!controlRef) return;
+    controlRef.current = { face: goPreset };
+    return () => {
+      controlRef.current = null;
+    };
+  });
+
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
     const stepA = 5 * DEG;
     const cur = viewRef.current;
@@ -872,7 +903,7 @@ function HansenSpace3DImpl(props: HansenSpaceProps) {
         <button
           type="button"
           onClick={() => {
-            setFraming((f) => (f === 'focus' ? 'all' : 'focus'));
+            setFraming(framing === 'focus' ? 'all' : 'focus');
             setZp(NO_ZOOM);
           }}
           className="inline-flex h-7 items-center gap-1 rounded-md px-2 font-medium whitespace-nowrap text-foreground transition-colors duration-150 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
@@ -1023,12 +1054,31 @@ function HansenSpace3DImpl(props: HansenSpaceProps) {
               })}
 
           {/* back walls with their grids */}
-          {walls.map((wl) => (
-            <g key={wl.a}>
-              <path d={wl.d} fill={t.wall} stroke={t.axis} strokeWidth={1} strokeLinejoin="round" />
-              <path d={wl.grid} stroke={t.grid} strokeWidth={1} fill="none" />
-            </g>
-          ))}
+          {walls.map((wl) => {
+            const lit = props.highlightWall === wl.a && wallVisible(wl.a);
+            return (
+              <g key={wl.a}>
+                <path
+                  d={wl.d}
+                  fill={t.wall}
+                  stroke={t.axis}
+                  strokeWidth={1}
+                  strokeLinejoin="round"
+                />
+                <path d={wl.grid} stroke={t.grid} strokeWidth={1} fill="none" />
+                {lit ? (
+                  <path
+                    d={wl.d}
+                    fill={spheres[0]?.color ?? t.sphere}
+                    fillOpacity={0.07}
+                    stroke={spheres[0]?.color ?? t.sphere}
+                    strokeWidth={1.75}
+                    strokeLinejoin="round"
+                  />
+                ) : null}
+              </g>
+            );
+          })}
 
           {/* the sphere's shadow on each wall, and drop lines from its centre */}
           {sphereShapes.map(({ s, e, c }, i) => (
