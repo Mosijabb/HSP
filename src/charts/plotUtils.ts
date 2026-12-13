@@ -43,7 +43,7 @@ export async function chartToDataURL(gd: HTMLElement, width = 1000, height = 650
 
 /** Plotly gets the app's own (self-hosted) typeface, with system fallbacks for exports. */
 export const CHART_FONT =
-  '"Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  '"IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export function baseLayout(t: ChartTokens, publication: boolean): Partial<Layout> {
   const size = publication ? 16 : 12;

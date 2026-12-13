@@ -33,11 +33,7 @@ await shot('dark', 'explore-dark', async (p) => {
   await p.waitForTimeout(2000);
   await scene.focus();
   for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowRight');
-  await p
-    .getByRole('row', { name: /Pyridine/ })
-    .first()
-    .click();
-  await p.locator('main').evaluate((m) => m.scrollTo(0, 0));
+  await p.getByRole('button', { name: /^Pyridine, RED/ }).click();
   await p.waitForTimeout(1000);
 });
 await shot('light', 'fit', async (p) => {

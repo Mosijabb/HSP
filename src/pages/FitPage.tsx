@@ -6,7 +6,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  Atom,
   Download,
   FlaskConical,
   Play,
@@ -32,7 +31,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ConvergenceChart } from '@/charts/ConvergenceChart';
-import { HansenSpace3D, type PointDatum } from '@/charts/HansenSpace3D';
+import type { PointDatum } from '@/charts/HansenSpace3D';
+import { HansenQuad } from '@/charts/HansenQuad';
 import { useChartTokens } from '@/charts/plotUtils';
 import { useJob } from '@/hooks/useJob';
 import { useSolvents, useTestSets } from '@/hooks/useData';
@@ -621,35 +621,26 @@ function FitResults({
         </div>
       </div>
       <div className="grid gap-4">
-        <ChartCard
-          className="shadow-raised"
-          bodyClassName="h-[clamp(26rem,calc(100dvh-18rem),42rem)] p-0"
-          icon={<Atom />}
-          expandable
+        <HansenQuad
+          height="clamp(30rem, calc(100dvh - 8rem), 44rem)"
           title="Fitted sphere vs test data"
           subtitle="Squares mark misclassified solvents"
           filename="fit_sphere"
-        >
-          {(onGd) => (
-            <HansenSpace3D
-              points={points}
-              spheres={spheres}
-              scaled={s.scaledView}
-              colorBy="class"
-              classLabels={SCORE_LABEL}
-              ringIds={ringIds}
-              ringLabel="Misclassified"
-              sphereOpacity={s.sphereOpacity}
-              showLabels={false}
-              hoveredId={s.hoveredId}
-              selectedId={null}
-              tokens={tokens}
-              publication={s.publication}
-              onHover={s.setHovered}
-              onGraphDiv={onGd}
-            />
-          )}
-        </ChartCard>
+          points={points}
+          spheres={spheres}
+          scaled={s.scaledView}
+          colorBy="class"
+          classLabels={SCORE_LABEL}
+          ringIds={ringIds}
+          ringLabel="Misclassified"
+          sphereOpacity={s.sphereOpacity}
+          showLabels={false}
+          hoveredId={s.hoveredId}
+          selectedId={null}
+          tokens={tokens}
+          publication={s.publication}
+          onHover={s.setHovered}
+        />
         <ChartCard
           bodyClassName="h-[20rem]"
           icon={<Activity />}

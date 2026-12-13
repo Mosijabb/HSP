@@ -12,8 +12,9 @@
  * Identity is never colour-only: RED classes also have symbols, and every chart has a
  * table view.
  *
- * Neutrals (surface, ink, grid, walls) follow the app's slate-tinted theme; the sphere uses
- * the brand cyan so it reads apart from the blue "good" points it contains.
+ * Neutrals (surface, ink, grid, walls) follow the app's cool grey theme; the sphere uses the
+ * brand green so it reads apart from the blue "good" points it contains and the magenta
+ * "poor" points around it.
  */
 import type { REDClass } from '@/core';
 
@@ -38,12 +39,12 @@ export interface ChartTokens {
 }
 
 const LIGHT: ChartTokens = {
-  surface: '#ffffff',
-  ink: '#0f172a',
-  inkSecondary: '#556072',
-  grid: '#dfe5ee',
-  axis: '#b8c2cf',
-  wall: '#f3f6fa',
+  surface: '#fbfcfc',
+  ink: '#121619',
+  inkSecondary: '#545d65',
+  grid: '#e1e5e8',
+  axis: '#b9c0c6',
+  wall: '#f2f4f5',
   red: { good: '#257de0', borderline: '#f2a600', poor: '#c43c8a' },
   redScale: [
     [0, '#0f4a96'],
@@ -54,18 +55,18 @@ const LIGHT: ChartTokens = {
   ],
   compare: { a: '#257de0', b: '#f47230', both: '#00b894', none: '#b5b5b5', c: '#6a4ce2' },
   blend: '#6a4ce2',
-  target: '#0f172a',
-  sphere: '#0e7490',
-  highlight: '#0f172a',
+  target: '#121619',
+  sphere: '#0f7b5f',
+  highlight: '#121619',
 };
 
 const DARK: ChartTokens = {
-  surface: '#111a2b',
-  ink: '#e6edf5',
-  inkSecondary: '#9aa8bb',
-  grid: '#223049',
-  axis: '#3a4a64',
-  wall: '#0d1626',
+  surface: '#15181a',
+  ink: '#e7eaec',
+  inkSecondary: '#98a1a8',
+  grid: '#24292d',
+  axis: '#3a4247',
+  wall: '#111416',
   red: { good: '#338ced', borderline: '#d28e05', poor: '#e24d8b' },
   redScale: [
     [0, '#84b9f3'],
@@ -76,14 +77,17 @@ const DARK: ChartTokens = {
   ],
   compare: { a: '#338ced', b: '#e76624', both: '#00a888', none: '#5e5e5e', c: '#9887ef' },
   blend: '#9887ef',
-  target: '#e6edf5',
-  sphere: '#22b8cf',
+  target: '#e7eaec',
+  sphere: '#3cc596',
   highlight: '#ffffff',
 };
 
+/** Publication figures are printed on pure white. */
+const PUBLICATION: ChartTokens = { ...LIGHT, surface: '#ffffff', wall: '#f5f6f7' };
+
 export function chartTokens(mode: Mode, publication = false): ChartTokens {
-  // Publication figures are always printed on white.
-  return publication || mode === 'light' ? LIGHT : DARK;
+  if (publication) return PUBLICATION;
+  return mode === 'light' ? LIGHT : DARK;
 }
 
 /** Marker symbols that double-encode the RED class (2-D and 3-D sets). */

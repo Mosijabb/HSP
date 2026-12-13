@@ -65,25 +65,20 @@ export function ChartCard({
       className={cn('chart-card panel flex min-w-0 flex-col overflow-hidden', className)}
       aria-label={title}
     >
-      <header className="chrome flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5">
+      <header className="chrome flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b px-3 py-1.5">
         {icon ? (
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground [&_svg]:size-4"
-          >
+          <span aria-hidden className="shrink-0 text-primary [&_svg]:size-4">
             {icon}
           </span>
         ) : null}
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold tracking-tight">{title}</h2>
-          {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
+        <div className="min-w-0 flex-1 leading-tight">
+          <h2 className="truncate text-[13px] font-semibold tracking-tight">{title}</h2>
+          {subtitle ? (
+            <p className="truncate text-[11.5px] text-muted-foreground">{subtitle}</p>
+          ) : null}
         </div>
         {actions}
-        <div
-          role="group"
-          aria-label={`${title}: export`}
-          className="flex items-center gap-0.5 rounded-lg border bg-muted/50 p-0.5"
-        >
+        <div role="group" aria-label={`${title}: export`} className="flex items-center gap-0.5">
           <IconButton
             label="Export PNG (2× resolution)"
             disabled={!gd}
