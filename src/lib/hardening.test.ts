@@ -101,6 +101,16 @@ describe('CSV import: merging into the library', () => {
     expect(records[0]!.tags).toEqual(['new']);
   });
 
+  it('clears the cross-checked mark only when the HSP values change', () => {
+    const checked = lib.find((s) => s.crossChecked)!;
+    const merged = (hsp: readonly number[]) => {
+      const res = importSolventsCSV(`name,dD,dP,dH\n"${checked.name}",${hsp.join(',')}\n`, makeId);
+      return mergeImportedSolvents([checked], res.rows, res.columns!).records[0]!;
+    };
+    expect(merged(checked.hsp).crossChecked).toBe(true);
+    expect(merged([1, 2, 3]).crossChecked).toBe(false);
+  });
+
   it('adds unmatched rows unchanged', () => {
     const res = importSolventsCSV('name,dD,dP,dH\nBrand new,15,5,5\n', makeId);
     const { records, replaced } = mergeImportedSolvents(lib, res.rows, res.columns!);

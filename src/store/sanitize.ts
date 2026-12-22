@@ -93,6 +93,7 @@ const UI_CHECKS: Record<string, Check> = {
   showBlends: isBool,
   topN: inRange(1, 100000, true),
   inspectorOpen: isBool,
+  introSeen: isBool,
   fitName: (v) => typeof v === 'string',
   fitObjective: oneOf('desirability', 'legacy'),
   fitSeed: (v) => isFiniteNumber(v) && Number.isInteger(v),

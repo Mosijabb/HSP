@@ -3,6 +3,7 @@
  */
 import Dexie, { type EntityTable } from 'dexie';
 import { defaultSolvents, DEFAULT_ID_PREFIX } from './defaultData';
+import { carryCrossCheck } from './provenance';
 import type {
   ImmisciblePair,
   MaterialRecord,
@@ -120,21 +121,53 @@ export async function resetSolventsToDefaults(
 }
 
 export async function saveSolvent(s: SolventRecord, database: HspDatabase = db): Promise<void> {
+  const prev = await database.solvents.get(s.id);
   await database.solvents.put({
-    ...s,
+    ...carryCrossCheck(prev, s),
     modified: s.isDefault ? true : s.modified,
     updatedAt: Date.now(),
   });
 }
 
-export async function deleteSolvents(ids: string[], database: HspDatabase = db): Promise<void> {
-  await database.transaction('rw', database.solvents, database.immisciblePairs, async () => {
-    await database.solvents.bulkDelete(ids);
+/** Favourites are a user mark, not an edit of the data, so `modified` is left alone. */
+export async function setFavorite(
+  id: string,
+  favorite: boolean,
+  database: HspDatabase = db,
+): Promise<void> {
+  await database.solvents.update(id, { favorite });
+}
+
+export interface DeletedSolvents {
+  solvents: SolventRecord[];
+  pairs: ImmisciblePair[];
+}
+
+/** Deletes solvents and the immiscible pairs that use them; returns both for undo. */
+export async function deleteSolvents(
+  ids: string[],
+  database: HspDatabase = db,
+): Promise<DeletedSolvents> {
+  return database.transaction('rw', database.solvents, database.immisciblePairs, async () => {
     const set = new Set(ids);
+    const solvents = (await database.solvents.bulkGet(ids)).filter((s) => s !== undefined);
     const pairs = await database.immisciblePairs
       .filter((p) => set.has(p.a) || set.has(p.b))
-      .primaryKeys();
-    await database.immisciblePairs.bulkDelete(pairs);
+      .toArray();
+    await database.solvents.bulkDelete(ids);
+    await database.immisciblePairs.bulkDelete(pairs.map((p) => p.id));
+    return { solvents, pairs };
+  });
+}
+
+/** Undo of {@link deleteSolvents}. */
+export async function restoreSolvents(
+  deleted: DeletedSolvents,
+  database: HspDatabase = db,
+): Promise<void> {
+  await database.transaction('rw', database.solvents, database.immisciblePairs, async () => {
+    await database.solvents.bulkPut(deleted.solvents);
+    await database.immisciblePairs.bulkPut(deleted.pairs);
   });
 }
 

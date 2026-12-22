@@ -1,6 +1,6 @@
 /**
  * Lazy-loaded Plotly wrapper with consistent theming. Export helpers live in plotUtils.ts.
- * Uses react-plotly.js/factory with plotly.js-dist-min (docs/DECISIONS.md E3).
+ * Uses react-plotly.js/factory with the cartesian Plotly bundle (docs/DECISIONS.md E3).
  */
 import { lazy, Suspense, useCallback, useRef, type ComponentType, type CSSProperties } from 'react';
 import type { Config, Data, Layout } from 'plotly.js';
@@ -23,7 +23,7 @@ interface PlotProps {
 const LazyPlot = lazy(async () => {
   const [{ default: createPlotlyComponent }, P] = await Promise.all([
     import('react-plotly.js/factory'),
-    import('plotly.js-dist-min'),
+    import('plotly.js-cartesian-dist-min'),
   ]);
   registerPlotly(P.default);
   return { default: createPlotlyComponent(P.default) as unknown as ComponentType<PlotProps> };

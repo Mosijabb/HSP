@@ -4,6 +4,7 @@
  * (DejaVu Sans, Bitstream Vera licence) so that δ, ½, Σ and ≥ render correctly.
  */
 import type { jsPDF as JsPDF } from 'jspdf';
+import { flagLabel } from '@/lib/flags';
 import type { BlendResult, FitResult, HSP } from '@/core';
 import { APP_NAME, APP_VERSION, BUILD_DATE } from '@/lib/version';
 
@@ -227,7 +228,7 @@ export async function buildReportPDF(data: ReportData): Promise<Blob> {
       f2(s.ra),
       s.red.toFixed(3),
       s.bp !== undefined ? s.bp.toFixed(0) : '—',
-      s.flags.join(', '),
+      s.flags.map(flagLabel).join(', '),
     ]),
     [8, 40, 20, 11, 11, 11, 12, 13, 13, 41],
     ['r', 'l', 'l', 'r', 'r', 'r', 'r', 'r', 'r', 'l'],
@@ -245,7 +246,7 @@ export async function buildReportPDF(data: ReportData): Promise<Blob> {
         b.ra.toFixed(3),
         b.red !== undefined ? b.red.toFixed(3) : '—',
         b.deltaP.toFixed(1),
-        b.compliance.map((c) => `${c.flag} (${c.name})`).join(', ') || 'none listed',
+        b.compliance.map((c) => `${flagLabel(c.flag)} (${c.name})`).join(', ') || 'none listed',
       ]),
       [8, 78, 14, 14, 12, 54],
       ['r', 'l', 'r', 'r', 'r', 'l'],

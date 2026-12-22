@@ -18,7 +18,9 @@ import {
   ensureSeeded,
   HspDatabase,
   resetSolventsToDefaults,
+  restoreSolvents,
   saveSolvent,
+  setFavorite,
 } from './db';
 import {
   parseProject,
@@ -216,6 +218,32 @@ describe('IndexedDB persistence and projects', () => {
     expect(await database.solvents.get('u:mine')).toBeDefined();
     await resetSolventsToDefaults(false, database);
     expect(await database.solvents.get('u:mine')).toBeUndefined();
+  });
+
+  it('undoing a delete restores the solvent and its immiscible pairs', async () => {
+    const pairsOfWater = () =>
+      database.immisciblePairs.filter((p) => p.a === 'd:water' || p.b === 'd:water').count();
+    const before = await pairsOfWater();
+    expect(before).toBeGreaterThan(0);
+    const deleted = await deleteSolvents(['d:water'], database);
+    expect(await database.solvents.get('d:water')).toBeUndefined();
+    await restoreSolvents(deleted, database);
+    expect(await database.solvents.get('d:water')).toEqual(deleted.solvents[0]);
+    expect(await pairsOfWater()).toBe(before);
+  });
+
+  it('a favourite is not an edit, and only new HSP values clear the cross-check', async () => {
+    await setFavorite('d:acetone', true, database);
+    const starred = (await database.solvents.get('d:acetone'))!;
+    expect(starred).toMatchObject({ favorite: true, crossChecked: true });
+    expect(starred.modified).toBeFalsy();
+    await saveSolvent({ ...starred, tags: ['x'] }, database);
+    expect((await database.solvents.get('d:acetone'))!.crossChecked).toBe(true);
+    await saveSolvent({ ...starred, hsp: [15, 10, 7] }, database);
+    expect(await database.solvents.get('d:acetone')).toMatchObject({
+      crossChecked: false,
+      modified: true,
+    });
   });
 
   it('snapshots, validates and restores a workspace', async () => {

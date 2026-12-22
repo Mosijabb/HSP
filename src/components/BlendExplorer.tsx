@@ -99,7 +99,7 @@ export function BlendExplorer({
         <h2 className="text-sm font-semibold">Blend explorer</h2>
         <span className="text-sm text-muted-foreground">{names.join(' + ')}</span>
       </header>
-      <div className="grid gap-4 lg:grid-cols-[minmax(16rem,22rem)_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           {blend.components.map((c, i) => (
             <div key={c.id} className="flex flex-col gap-1">
@@ -132,8 +132,17 @@ export function BlendExplorer({
             ))}
             <div className="col-span-3">
               <dt className="sr-only">Distance</dt>
-              <dd className="font-mono text-sm tabular-nums">
-                Ra {ra.toFixed(3)} MPa½ · RED {red.toFixed(3)} · {RED_LABEL[cls]}
+              <dd className="flex flex-wrap items-center justify-center gap-x-4 border-t pt-2 font-mono text-sm tabular-nums">
+                <span>Ra {ra.toFixed(3)}</span>
+                <span className="font-semibold">RED {red.toFixed(3)}</span>
+                <span className="inline-flex items-center gap-1.5 font-sans">
+                  <span
+                    aria-hidden
+                    className="size-2 rounded-full"
+                    style={{ background: `var(--red-${cls})` }}
+                  />
+                  {RED_LABEL[cls]}
+                </span>
               </dd>
             </div>
           </dl>
@@ -180,7 +189,7 @@ export function BlendExplorer({
           <ChartCard
             bodyClassName="h-[30rem]"
             title="RED over the composition triangle"
-            subtitle="Black line: RED = 1 boundary · star: optimum"
+            subtitle="Line: RED = 1 boundary · star: optimum"
             filename="blend_ternary"
           >
             {(onGd) => (

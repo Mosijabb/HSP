@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NumberField } from '@/components/NumberField';
+import { flagLabel, flagMatches } from '@/lib/flags';
 import type { SolventRecord } from '@/lib/types';
 
 interface Props {
@@ -33,7 +34,8 @@ export function CandidatePool({ solvents, selected, onChange, target, counts }: 
         !s ||
         x.name.toLowerCase().includes(s) ||
         (x.cas ?? '').includes(s) ||
-        x.tags.some((t) => t.includes(s)),
+        x.tags.some((t) => t.toLowerCase().includes(s)) ||
+        x.flags.some((f) => flagMatches(f, s)),
     );
   }, [byDistance, q]);
   const n = selected.filter((id) => solvents.some((s) => s.id === id)).length;
@@ -48,7 +50,7 @@ export function CandidatePool({ solvents, selected, onChange, target, counts }: 
       <div className="flex flex-wrap items-end gap-2">
         <NumberField
           className="w-24"
-          label="Closest N"
+          label="How many"
           value={closestN}
           min={1}
           max={500}
@@ -78,13 +80,13 @@ export function CandidatePool({ solvents, selected, onChange, target, counts }: 
       </div>
       <Input
         aria-label="Filter candidate solvents"
-        placeholder="Filter by name, CAS or tag…"
+        placeholder="Filter by name, CAS, tag or flag…"
         className="h-8 text-sm"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
       <ul
-        className="max-h-56 overflow-auto rounded-md border p-1 text-sm"
+        className="max-h-72 overflow-auto rounded-md border p-1 text-sm"
         aria-label="Candidate solvents (sorted by distance to the target)"
       >
         {visible.map((s) => (
@@ -101,10 +103,15 @@ export function CandidatePool({ solvents, selected, onChange, target, counts }: 
                 Ra {Math.sqrt(raSquared(s.hsp, target)).toFixed(1)}
               </span>
               {s.flags.length ? (
-                <span className="text-[10px] text-muted-foreground">
+                <span
+                  className="w-10 shrink-0 text-right text-[11px] text-muted-foreground"
+                  title={s.flags.map(flagLabel).join(', ')}
+                >
                   {s.flags.length} flag{s.flags.length > 1 ? 's' : ''}
                 </span>
-              ) : null}
+              ) : (
+                <span aria-hidden className="w-10 shrink-0" />
+              )}
             </label>
           </li>
         ))}

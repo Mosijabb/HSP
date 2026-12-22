@@ -67,3 +67,31 @@ test('3-D Hansen space: renders without WebGL, rotates, frames, selects, exports
 
   expect(errors).toEqual([]);
 });
+
+test('quad view: three linked planes beside the 3-D scene', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+
+  const card = page.locator('section[aria-label="Hansen space (3-D)"]');
+  await expect(card.getByRole('img', { name: /Three-dimensional Hansen space/ })).toBeVisible();
+  for (const label of ['δP × δH', '2δD × δH', '2δD × δP']) {
+    await expect(
+      page.locator(`section[aria-label="${label} plane"]`).getByRole('img', { name: /projection/ }),
+    ).toBeVisible();
+  }
+
+  // "face this wall" turns the 3-D camera onto the matching plane
+  const ph = page.locator('section[aria-label="δP × δH plane"]');
+  await ph.hover();
+  await ph.getByRole('button', { name: /Face the δP × δH wall/ }).click();
+  await expect(card.getByRole('button', { name: 'δP·δH' })).toHaveAttribute('aria-pressed', 'true');
+
+  // picking a solvent in the list shows its details
+  await page.getByRole('button', { name: /^Pyridine, RED/ }).click();
+  await expect(
+    page.getByRole('complementary', { name: 'Solvent details' }).getByText('Pyridine').first(),
+  ).toBeVisible();
+
+  expect(errors).toEqual([]);
+});

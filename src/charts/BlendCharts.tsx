@@ -67,7 +67,8 @@ export const TernaryChart = memo(function TernaryChart({
         c: nodes.map((g) => g.c),
         marker: {
           symbol: 'hexagon',
-          size: publication ? 9 : 8,
+          // wider than the grid step, so the cells join into a continuous map
+          size: 11,
           opacity,
           color: nodes.map((g) => Math.min(g.red, RED_SCALE_MAX)),
           colorscale: t.redScale,
@@ -130,7 +131,7 @@ export const TernaryChart = memo(function TernaryChart({
       hovertemplate: `Current<br>${current.map((v) => (v * 100).toFixed(1)).join(' / ')} vol%<extra></extra>`,
     } as Data);
     return traces;
-  }, [grid, contour, optimum, current, t, publication]);
+  }, [grid, contour, optimum, current, t]);
   const layout = useMemo<Partial<Layout>>(() => {
     const ax = (title: string) => ({
       title: { text: escapeHtml(title), font: { size: publication ? 15 : 12, color: t.ink } },

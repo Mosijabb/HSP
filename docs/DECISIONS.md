@@ -150,8 +150,16 @@ TypeScript 6.0.x is used rather than 7.0, because `typescript-eslint` 8.74 suppo
 TypeScript below 6.1. `baseUrl` was dropped because it is deprecated in TS 6.
 
 ### E3. Plotly bundle
-`react-plotly.js/factory` is used with `plotly.js-dist-min`, so the full plotly.js source
-is not bundled. Charts are loaded lazily.
+`react-plotly.js/factory` is used with `plotly.js-cartesian-dist-min` (scatter, bar and
+ternary traces), which is 1.3 MB instead of 4.6 MB; the 3-D view does not use Plotly (E3a).
+Charts are loaded lazily, and so is every page except Explore. jsPDF's optional HTML
+renderers (html2canvas, dompurify, canvg) are replaced by an empty module, because the
+report never calls them.
+
+`npm audit` lists four moderate advisories in `vite-plugin-pwa` → `workbox-build` → `glob`.
+They affect a build-time tool that only reads `dist/`. Do not force `minimatch` 11 with an
+override: `glob` then matches nothing and the service worker precaches no app files, with no
+build error. `e2e/offline.spec.ts` guards against that.
 
 ### E3a. The 3-D Hansen space is the app's own SVG renderer
 Plotly's 3-D scenes need WebGL and the 4.6 MB Plotly chunk, and on real data they framed

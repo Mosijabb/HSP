@@ -53,9 +53,10 @@ export function OptimizeHelp() {
         computed. The legacy health index is an opt-in column for reproducing published tables.
       </p>
       <p className="text-muted-foreground">
-        <strong className="text-foreground">Target-set mode</strong> maximises S = min(1 −
-        RED_dissolve, RED_avoid − 1). S &gt; 0 means selective. For blends this objective is not
-        convex, so a lattice scan with a local polish is used (exact for single solvents).
+        <strong className="text-foreground">Target-set mode</strong> maximises S = min(1 − RED
+        <sub>dissolve</sub>, RED<sub>avoid</sub> − 1). S &gt; 0 means selective. For blends this
+        objective is not convex, so a lattice scan with a local polish is used (exact for single
+        solvents).
       </p>
       <DisplaySettings showColorBy={false} />
     </div>

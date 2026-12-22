@@ -287,3 +287,52 @@ export function ringPaths(proj: Projection, e: Ellipsoid, n = 96): { front: stri
   }
   return { front, back };
 }
+
+export interface PlacedLabel {
+  x: number;
+  y: number;
+  anchor: 'start' | 'middle' | 'end';
+}
+
+/**
+ * Places a name beside each point so that names do not cover each other: above the point
+ * if that is free, otherwise below, right or left (greedy, in the given order). When every
+ * side is taken, the side with the least overlap wins.
+ */
+export function placeLabels(
+  items: readonly { x: number; y: number; text: string }[],
+  fontSize: number,
+): PlacedLabel[] {
+  const taken: [number, number, number, number][] = [];
+  return items.map(({ x, y, text }) => {
+    const w = text.length * fontSize * 0.55;
+    const candidates: PlacedLabel[] = [
+      { x, y: y - 10, anchor: 'middle' },
+      { x, y: y + 9 + fontSize, anchor: 'middle' },
+      { x: x + 10, y: y + fontSize * 0.35, anchor: 'start' },
+      { x: x - 10, y: y + fontSize * 0.35, anchor: 'end' },
+    ];
+    let best = candidates[0]!;
+    let bestBox: [number, number, number, number] = [0, 0, 0, 0];
+    let bestOverlap = Infinity;
+    for (const c of candidates) {
+      const x0 = c.anchor === 'middle' ? c.x - w / 2 : c.anchor === 'start' ? c.x : c.x - w;
+      const box: [number, number, number, number] = [x0, c.y - fontSize, x0 + w, c.y + 2];
+      const overlap = taken.reduce(
+        (sum, b) =>
+          sum +
+          Math.max(0, Math.min(box[2], b[2]) - Math.max(box[0], b[0])) *
+            Math.max(0, Math.min(box[3], b[3]) - Math.max(box[1], b[1])),
+        0,
+      );
+      if (overlap < bestOverlap) {
+        best = c;
+        bestBox = box;
+        bestOverlap = overlap;
+      }
+      if (overlap === 0) break;
+    }
+    taken.push(bestBox);
+    return best;
+  });
+}

@@ -6,13 +6,14 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowUp, Download, Star } from 'lucide-react';
 import type { HSP, REDClass } from '@/core';
-import { Badge } from '@/components/ui/badge';
+import { FlagBadge } from '@/components/FlagBadge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { RED_LABEL } from '@/charts/colors';
 import { toCSV } from '@/lib/csv';
 import { downloadCSV } from '@/lib/download';
+import { flagMatches } from '@/lib/flags';
 import { cn } from '@/lib/utils';
 
 export interface RankingRow {
@@ -91,7 +92,7 @@ export function RankingTable({
     return rows
       .filter(
         (r) =>
-          (!q || r.name.toLowerCase().includes(q) || r.flags.some((f) => f.includes(q))) &&
+          (!q || r.name.toLowerCase().includes(q) || r.flags.some((f) => flagMatches(f, q))) &&
           (!hideFlagged || r.flags.length === 0) &&
           (!favOnly || r.favorite),
       )
@@ -155,7 +156,7 @@ export function RankingTable({
   return (
     <section aria-label="Solvent ranking" className="flex min-h-0 flex-col panel">
       <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2 chrome">
-        <h2 className="text-sm font-semibold">Ranking — {targetName}</h2>
+        <h2 className="text-[13px] font-semibold tracking-tight">Ranking against {targetName}</h2>
         <span className="text-xs text-muted-foreground">
           {visible.length} of {rows.length}
         </span>
@@ -178,8 +179,8 @@ export function RankingTable({
           <Download className="size-4" aria-hidden /> CSV
         </Button>
       </div>
-      <div className="max-h-[28rem] overflow-auto">
-        <table className="w-full border-collapse text-sm" aria-rowcount={visible.length}>
+      <div className="max-h-[28rem] min-h-0 flex-1 overflow-auto">
+        <table className="w-full border-collapse text-[13px]" aria-rowcount={visible.length}>
           <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
             <tr>
               <th scope="col" className="w-8 px-2 py-1.5">
@@ -193,7 +194,7 @@ export function RankingTable({
                     sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'
                   }
                   className={cn(
-                    'px-2 py-1.5 font-medium text-muted-foreground',
+                    'px-2 py-1.5 font-medium whitespace-nowrap text-muted-foreground',
                     c.numeric ? 'text-right' : 'text-left',
                   )}
                 >
@@ -286,15 +287,9 @@ export function RankingTable({
                   </td>
                 ))}
                 <td className="px-2 py-1">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex gap-1 @3xl/rank:flex-wrap">
                     {r.flags.map((f) => (
-                      <Badge
-                        key={f}
-                        variant="outline"
-                        className="px-1 py-0 text-[10px] font-normal"
-                      >
-                        {f}
-                      </Badge>
+                      <FlagBadge key={f} flag={f} />
                     ))}
                   </div>
                 </td>

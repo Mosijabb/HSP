@@ -6,7 +6,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  Atom,
   Download,
   FlaskConical,
   Play,
@@ -32,7 +31,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ConvergenceChart } from '@/charts/ConvergenceChart';
-import { HansenSpace3D, type PointDatum } from '@/charts/HansenSpace3D';
+import type { PointDatum } from '@/charts/HansenSpace3D';
+import { HansenQuad } from '@/charts/HansenQuad';
 import { useChartTokens } from '@/charts/plotUtils';
 import { useJob } from '@/hooks/useJob';
 import { useSolvents, useTestSets } from '@/hooks/useData';
@@ -152,6 +152,10 @@ export function FitPage() {
     });
   };
 
+  // the amber banner under the header says that these data are synthetic
+  const loadDemo = () =>
+    s.set({ fitRows: sampleTestRows(), fitName: SAMPLE_LABEL, fitResult: null });
+
   const saveTestSet = async () => {
     const existing = testSets?.find((x) => x.name === s.fitName);
     await db.testSets.put({
@@ -232,14 +236,7 @@ export function FitPage() {
                 ))}
               </NativeSelect>
             ) : null}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                s.set({ fitRows: sampleTestRows(), fitName: SAMPLE_LABEL, fitResult: null });
-                toast.info('Loaded synthetic demo data (not experimental).');
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={loadDemo}>
               <FlaskConical className="size-4" aria-hidden /> Load demo data
             </Button>
             <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
@@ -282,9 +279,9 @@ export function FitPage() {
           </p>
         ) : null}
         <div className="flex flex-wrap items-end gap-2 border-b px-3 py-2">
-          <div className="flex w-72 flex-col gap-1">
+          <div className="flex w-full flex-col gap-1 sm:w-72">
             <Label htmlFor="add-solvent" className="text-xs text-muted-foreground">
-              Add solvent (name or CAS from the library)
+              Add a solvent (name or CAS from the Library)
             </Label>
             <Input
               id="add-solvent"
@@ -320,9 +317,20 @@ export function FitPage() {
           ) : null}
         </div>
         {rows.length === 0 ? (
-          <EmptyState title="No test results yet">
-            Add solvents one by one, import a CSV (<code>solvent, score</code>), or load the
-            synthetic demo data.
+          <EmptyState
+            title="No test results yet"
+            icon={<FlaskConical />}
+            action={
+              <div className="mt-1 flex flex-wrap justify-center gap-2">
+                <Button onClick={loadDemo}>Try it with demo data</Button>
+                <Button variant="outline" onClick={() => fileRef.current?.click()}>
+                  <Upload className="size-4" aria-hidden /> Choose a CSV file
+                </Button>
+              </div>
+            }
+          >
+            Record which solvents dissolve your material and which do not. Add them one by one
+            above, or import a CSV with the columns <code>solvent</code> and <code>score</code>.
           </EmptyState>
         ) : (
           <div className="max-h-72 overflow-auto">
@@ -411,7 +419,7 @@ export function FitPage() {
           </span>
         </h2>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-80">
+          <div className="w-full sm:w-80">
             <NativeSelect
               label="Objective"
               value={s.fitObjective}
@@ -621,35 +629,26 @@ function FitResults({
         </div>
       </div>
       <div className="grid gap-4">
-        <ChartCard
-          className="shadow-raised"
-          bodyClassName="h-[clamp(26rem,calc(100dvh-18rem),42rem)] p-0"
-          icon={<Atom />}
-          expandable
+        <HansenQuad
+          height="clamp(30rem, calc(100dvh - 8rem), 44rem)"
           title="Fitted sphere vs test data"
           subtitle="Squares mark misclassified solvents"
           filename="fit_sphere"
-        >
-          {(onGd) => (
-            <HansenSpace3D
-              points={points}
-              spheres={spheres}
-              scaled={s.scaledView}
-              colorBy="class"
-              classLabels={SCORE_LABEL}
-              ringIds={ringIds}
-              ringLabel="Misclassified"
-              sphereOpacity={s.sphereOpacity}
-              showLabels={false}
-              hoveredId={s.hoveredId}
-              selectedId={null}
-              tokens={tokens}
-              publication={s.publication}
-              onHover={s.setHovered}
-              onGraphDiv={onGd}
-            />
-          )}
-        </ChartCard>
+          points={points}
+          spheres={spheres}
+          scaled={s.scaledView}
+          colorBy="class"
+          classLabels={SCORE_LABEL}
+          ringIds={ringIds}
+          ringLabel="Misclassified"
+          sphereOpacity={s.sphereOpacity}
+          showLabels={false}
+          hoveredId={s.hoveredId}
+          selectedId={null}
+          tokens={tokens}
+          publication={s.publication}
+          onHover={s.setHovered}
+        />
         <ChartCard
           bodyClassName="h-[20rem]"
           icon={<Activity />}

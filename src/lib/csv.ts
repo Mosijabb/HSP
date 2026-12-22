@@ -5,6 +5,7 @@
  */
 import Papa from 'papaparse';
 import { HSP_MAX, type HSP } from '@/core';
+import { carryCrossCheck } from './provenance';
 import type { MaterialRecord, SolventRecord, TestRow } from './types';
 import { descriptorError, lookup } from './validate';
 
@@ -254,7 +255,7 @@ export function mergeImportedSolvents(
     const ex = byName.get(r.name.toLowerCase());
     if (!ex) return r;
     replaced++;
-    return {
+    return carryCrossCheck(ex, {
       ...ex,
       ...r,
       id: ex.id,
@@ -263,7 +264,7 @@ export function mergeImportedSolvents(
       favorite: ex.favorite,
       flags: hasFlags ? r.flags : ex.flags,
       tags: hasTags ? r.tags : ex.tags,
-    };
+    });
   });
   return { records, replaced };
 }

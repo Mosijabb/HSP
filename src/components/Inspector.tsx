@@ -1,6 +1,5 @@
 import { Star, X } from 'lucide-react';
 import { classifyRED, raSquared, type Sphere } from '@/core';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -8,7 +7,8 @@ import { Switch } from '@/components/ui/switch';
 import { NativeSelect } from '@/components/NativeSelect';
 import { NumberField } from '@/components/NumberField';
 import { RED_LABEL } from '@/charts/colors';
-import { saveSolvent } from '@/lib/db';
+import { FlagBadge } from '@/components/FlagBadge';
+import { setFavorite } from '@/lib/db';
 import { FLAG_DEFINITIONS } from '@/lib/defaultData';
 import type { SolventRecord } from '@/lib/types';
 import { useApp, type ColorBy } from '@/store/app';
@@ -49,9 +49,7 @@ export function SolventDetails({
           variant="ghost"
           size="icon"
           aria-label={solvent.favorite ? 'Remove from favourites' : 'Add to favourites'}
-          onClick={() =>
-            saveSolvent({ ...solvent, favorite: !solvent.favorite, modified: solvent.modified })
-          }
+          onClick={() => void setFavorite(solvent.id, !solvent.favorite)}
         >
           <Star
             className={solvent.favorite ? 'size-4 fill-current text-amber-500' : 'size-4'}
@@ -73,7 +71,8 @@ export function SolventDetails({
       <div className="rounded-lg border p-2.5 text-sm">
         <p className="text-xs text-muted-foreground">Relative to {target.name}</p>
         <p className="font-mono tabular-nums">
-          Ra {ra.toFixed(2)} MPa½ · RED {red.toFixed(3)}
+          Ra {ra.toFixed(2)} <span className="font-sans text-xs text-muted-foreground">MPa½</span> ·
+          RED {red.toFixed(3)}
         </p>
         <p className="text-xs">{RED_LABEL[cls]}</p>
       </div>
@@ -94,9 +93,7 @@ export function SolventDetails({
           <ul className="flex flex-col gap-1">
             {solvent.flags.map((f) => (
               <li key={f} className="text-xs">
-                <Badge variant="outline" className="mr-1 px-1 py-0 text-[10px]">
-                  {f}
-                </Badge>
+                <FlagBadge flag={f} className="mr-1" />
                 <span className="text-muted-foreground">{FLAG_DEFINITIONS[f] ?? 'User flag'}</span>
               </li>
             ))}
@@ -122,7 +119,9 @@ export function SolventDetails({
         >
           {solvent.crossChecked
             ? '✓ Cross-checked against an independent source.'
-            : '⚠ Single source. Not independently cross-checked.'}
+            : solvent.modified
+              ? '⚠ Not cross-checked in its current form.'
+              : '⚠ Single source. Not independently cross-checked.'}
           {solvent.modified ? ' Edited by you.' : ''}
         </p>
       ) : null}
@@ -193,12 +192,13 @@ export function DisplaySettings({ showColorBy = true }: { showColorBy?: boolean 
       </div>
       <NumberField
         label="Borderline band ± around RED = 1"
-        value={s.borderlineBand}
+        // stored as 1e-9 (floating-point tolerance), which to the user is zero
+        value={s.borderlineBand < 1e-6 ? 0 : s.borderlineBand}
         min={0}
         max={0.5}
         step={0.01}
-        hint="Default 1e-9 means exactly RED = 1. Use e.g. 0.05 for a visible borderline zone."
-        onCommit={(v) => s.set({ borderlineBand: v })}
+        hint="0 counts only RED = 1 as borderline. Try 0.05 for a visible zone."
+        onCommit={(v) => s.set({ borderlineBand: Math.max(v, 1e-9) })}
       />
       <NumberField
         label="Bars in RED chart"

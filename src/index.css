@@ -1,15 +1,17 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --color-sidebar-muted: var(--sidebar-muted);
   --shadow-panel: var(--elev-panel);
   --shadow-raised: var(--elev-raised);
@@ -54,85 +56,86 @@
 }
 
 /*
- * Design tokens: "lab instrument" palette. Slate-tinted neutrals, a deep cyan/teal brand
- * colour kept apart from the data colours (blue = good, magenta = poor, amber =
- * borderline), and a deep-navy sidebar in both modes. Text pairs meet WCAG AA (4.5:1).
+ * Design tokens: "lab bench". Cool grey bench, near-white plates, graphite ink, and one
+ * brand colour, Hansen green, which is also the colour of the solubility sphere. Data
+ * colours (blue = good, magenta = poor, amber = borderline) are kept apart from the brand.
+ * Text pairs meet WCAG AA (4.5:1).
  */
 :root {
-  --background: #f4f6fa;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
+  --background: #e9ecee;
+  --foreground: #121619;
+  --card: #fbfcfc;
+  --card-foreground: #121619;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0e7490;
+  --popover-foreground: #121619;
+  --primary: #0f7b5f;
   --primary-foreground: #ffffff;
-  --secondary: #eaf0f5;
-  --secondary-foreground: #0f172a;
-  --muted: #eff3f7;
-  --muted-foreground: #556072;
-  --accent: #e3f3f6;
-  --accent-foreground: #0b4f5e;
-  --destructive: #dc2626;
-  --border: #e0e6ee;
-  --input: #cfd8e3;
-  --ring: #0891b2;
-  --chart-1: #0e7490;
+  --secondary: #e4e8eb;
+  --secondary-foreground: #121619;
+  --muted: #eef1f3;
+  --muted-foreground: #545d65;
+  --accent: #e2f1eb;
+  --accent-foreground: #0a5240;
+  --destructive: #c62828;
+  --border: #d5dadf;
+  --input: #c6cdd3;
+  --ring: #0f7b5f;
+  --chart-1: #0f7b5f;
   --chart-2: #257de0;
   --chart-3: #c43c8a;
   --chart-4: #f2a600;
   --chart-5: #6a4ce2;
-  --radius: 0.75rem;
-  --sidebar: #0b1424;
-  --sidebar-foreground: #c9d4e3;
-  --sidebar-muted: #8b9bb4;
-  --sidebar-primary: #22d3ee;
-  --sidebar-primary-foreground: #04222a;
-  --sidebar-accent: #15233a;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1b2a42;
-  --sidebar-ring: #22d3ee;
-  --elev-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
-  --elev-raised: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 24px -6px rgb(15 23 42 / 0.12);
-  --scene-glow: rgb(14 116 144 / 0.08);
+  --radius: 0.5rem;
+  --sidebar: #121619;
+  --sidebar-foreground: #c4cacf;
+  --sidebar-muted: #8a939a;
+  --sidebar-primary: #3cc596;
+  --sidebar-primary-foreground: #04140e;
+  --sidebar-accent: #1f2529;
+  --sidebar-accent-foreground: #f4f6f7;
+  --sidebar-border: #262c31;
+  --sidebar-ring: #3cc596;
+  --elev-panel: 0 1px 0 rgb(18 22 25 / 0.04), 0 1px 2px rgb(18 22 25 / 0.06);
+  --elev-raised: 0 1px 2px rgb(18 22 25 / 0.06), 0 10px 28px -10px rgb(18 22 25 / 0.18);
+  --scene-glow: rgb(15 123 95 / 0.07);
 }
 
 .dark {
-  --background: #0a101c;
-  --foreground: #e6edf5;
-  --card: #111a2b;
-  --card-foreground: #e6edf5;
-  --popover: #131d30;
-  --popover-foreground: #e6edf5;
-  --primary: #22b8cf;
-  --primary-foreground: #04222a;
-  --secondary: #1a2538;
-  --secondary-foreground: #e6edf5;
-  --muted: #172134;
-  --muted-foreground: #9aa8bb;
-  --accent: #123341;
-  --accent-foreground: #a5f3fc;
+  --background: #0c0e0f;
+  --foreground: #e7eaec;
+  --card: #15181a;
+  --card-foreground: #e7eaec;
+  --popover: #1a1e21;
+  --popover-foreground: #e7eaec;
+  --primary: #3cc596;
+  --primary-foreground: #04140e;
+  --secondary: #1e2326;
+  --secondary-foreground: #e7eaec;
+  --muted: #1b1f22;
+  --muted-foreground: #98a1a8;
+  --accent: #133227;
+  --accent-foreground: #9ce8c8;
   --destructive: #f87171;
-  --border: rgb(148 163 184 / 0.14);
-  --input: rgb(148 163 184 / 0.24);
-  --ring: #22d3ee;
-  --chart-1: #22b8cf;
+  --border: rgb(220 228 234 / 0.1);
+  --input: rgb(220 228 234 / 0.18);
+  --ring: #3cc596;
+  --chart-1: #3cc596;
   --chart-2: #338ced;
   --chart-3: #e24d8b;
   --chart-4: #d28e05;
   --chart-5: #9887ef;
-  --sidebar: #070c17;
-  --sidebar-foreground: #c9d4e3;
-  --sidebar-muted: #8b9bb4;
-  --sidebar-primary: #22d3ee;
-  --sidebar-primary-foreground: #04222a;
-  --sidebar-accent: #121d31;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #16223a;
-  --sidebar-ring: #22d3ee;
-  --elev-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.02);
-  --elev-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -8px rgb(0 0 0 / 0.55);
-  --scene-glow: rgb(34 184 207 / 0.1);
+  --sidebar: #090b0c;
+  --sidebar-foreground: #c4cacf;
+  --sidebar-muted: #8a939a;
+  --sidebar-primary: #3cc596;
+  --sidebar-primary-foreground: #04140e;
+  --sidebar-accent: #1a1f22;
+  --sidebar-accent-foreground: #f4f6f7;
+  --sidebar-border: #1d2226;
+  --sidebar-ring: #3cc596;
+  --elev-panel: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elev-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --scene-glow: rgb(60 197 150 / 0.08);
 }
 
 @layer base {
@@ -141,7 +144,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    font-feature-settings: 'ss02';
   }
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
@@ -177,6 +180,13 @@
   display: none;
 }
 
+/* Numeric readout (instrument display): mono, tabular, slightly tight. */
+@utility readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
 @media print {
   .chrome {
     display: none !important;
@@ -194,10 +204,11 @@
 
 /* Small uppercase section label (inspector, KPI tiles). */
 @utility eyebrow {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }

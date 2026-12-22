@@ -10,6 +10,7 @@ import {
   Plus,
   RotateCcw,
   Star,
+  Target,
   Telescope,
   Trash2,
   TriangleAlert,
@@ -17,6 +18,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { HSP_MAX } from '@/core';
+import { EmptyState } from '@/components/ChartCard';
+import { FlagBadge } from '@/components/FlagBadge';
 import { NumberField } from '@/components/NumberField';
 import { NativeSelect } from '@/components/NativeSelect';
 import { SolventForm } from '@/components/SolventForm';
@@ -36,8 +39,16 @@ import {
   mergeImportedSolvents,
   TEMPLATES,
 } from '@/lib/csv';
-import { db, deleteSolvents, newId, resetSolventsToDefaults, saveSolvent } from '@/lib/db';
-import { DEFAULT_DB_NOTICE } from '@/lib/defaultData';
+import {
+  db,
+  deleteSolvents,
+  newId,
+  resetSolventsToDefaults,
+  restoreSolvents,
+  saveSolvent,
+  setFavorite,
+} from '@/lib/db';
+import { flagMatches } from '@/lib/flags';
 import { downloadCSV, readFileText } from '@/lib/download';
 import { navigate } from '@/lib/router';
 import { cn } from '@/lib/utils';
@@ -97,7 +108,7 @@ function SolventsTab() {
           x.name.toLowerCase().includes(s) ||
           (x.cas ?? '').includes(s) ||
           x.tags.some((t) => t.toLowerCase().includes(s)) ||
-          x.flags.some((f) => f.includes(s))
+          x.flags.some((f) => flagMatches(f, s))
         )
       )
         return false;
@@ -111,6 +122,16 @@ function SolventsTab() {
   }, [solvents, q, filter]);
 
   if (!solvents) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  const unchecked = solvents.filter((x) => x.isDefault && !x.crossChecked).length;
+
+  /** Deletes at once and offers undo, which also brings back the immiscible pairs. */
+  const remove = async (ids: string[], what: string) => {
+    const deleted = await deleteSolvents(ids);
+    setSelected((sel) => sel.filter((id) => !ids.includes(id)));
+    toast.success(`Deleted ${what}.`, {
+      action: { label: 'Undo', onClick: () => void restoreSolvents(deleted) },
+    });
+  };
 
   const importFile = async (file?: File) => {
     if (!file) return;
@@ -141,14 +162,20 @@ function SolventsTab() {
     <div className="flex flex-col gap-3">
       <Alert className="border-amber-300/70 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100 [&_[data-slot=alert-description]]:text-amber-900 dark:[&_[data-slot=alert-description]]:text-amber-200/90">
         <TriangleAlert aria-hidden />
-        <AlertTitle>Default database: verify values before publication use</AlertTitle>
-        <AlertDescription className="text-xs">{DEFAULT_DB_NOTICE}</AlertDescription>
+        <AlertTitle>Verify values against the primary source before publication use</AlertTitle>
+        <AlertDescription className="text-xs">
+          <p>
+            Parameters are Hansen (2007) handbook values where available. {unchecked} default rows
+            rest on a single source and are marked “Single source”. Hazard flags are indicative:
+            always consult the current ECHA C&amp;L Inventory and the supplier SDS.
+          </p>
+        </AlertDescription>
       </Alert>
       <div className="chrome flex flex-wrap items-end gap-2">
         <Input
           aria-label="Search solvents"
           placeholder="Search name, CAS, tag or flag…"
-          className="h-8 w-64"
+          className="h-8 w-full bg-card sm:w-64"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -196,11 +223,9 @@ function SolventsTab() {
           <Button
             size="sm"
             variant="destructive"
-            onClick={async () => {
-              await deleteSolvents(selected);
-              toast.success(`Deleted ${selected.length} solvent(s).`);
-              setSelected([]);
-            }}
+            onClick={() =>
+              remove(selected, `${selected.length} solvent${selected.length > 1 ? 's' : ''}`)
+            }
           >
             <Trash2 className="size-4" aria-hidden /> Delete {selected.length}
           </Button>
@@ -246,7 +271,7 @@ function SolventsTab() {
           onCancel={() => setEditing(null)}
         />
       ) : null}
-      <div className="max-h-[36rem] overflow-auto panel">
+      <div className="max-h-[max(26rem,calc(100dvh-19rem))] overflow-auto panel">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10 bg-card text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
             <tr>
@@ -271,14 +296,18 @@ function SolventsTab() {
               <th scope="col" className="px-2 py-1.5 text-right font-medium">
                 δH
               </th>
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">
-                MV
+              <th scope="col" className="px-2 py-1.5 text-right font-medium whitespace-nowrap">
+                <abbr title="Molar volume, cm³/mol" className="no-underline">
+                  V<sub>m</sub>
+                </abbr>
               </th>
-              <th scope="col" className="px-2 py-1.5 text-right font-medium">
-                bp
+              <th scope="col" className="px-2 py-1.5 text-right font-medium whitespace-nowrap">
+                <abbr title="Boiling point, °C" className="no-underline">
+                  bp °C
+                </abbr>
               </th>
               <th scope="col" className="px-2 py-1.5 text-left font-medium">
-                Flags · tags
+                Flags and tags
               </th>
               <th scope="col" className="px-2 py-1.5 text-left font-medium">
                 Data
@@ -308,7 +337,7 @@ function SolventsTab() {
                     className="rounded p-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     aria-label={s.favorite ? `Unfavourite ${s.name}` : `Favourite ${s.name}`}
                     aria-pressed={s.favorite}
-                    onClick={() => db.solvents.update(s.id, { favorite: !s.favorite })}
+                    onClick={() => void setFavorite(s.id, !s.favorite)}
                   >
                     <Star
                       className={cn(
@@ -320,7 +349,7 @@ function SolventsTab() {
                   </button>
                 </td>
                 <td className="max-w-56 truncate px-2 py-1">{s.name}</td>
-                <td className="px-2 py-1 font-mono text-xs">{s.cas ?? '—'}</td>
+                <td className="px-2 py-1 font-mono text-xs whitespace-nowrap">{s.cas ?? '—'}</td>
                 {s.hsp.map((v, k) => (
                   <td key={k} className="px-2 py-1 text-right font-mono tabular-nums">
                     {v.toFixed(1)}
@@ -333,21 +362,15 @@ function SolventsTab() {
                   {s.boilingPoint?.toFixed(0) ?? '—'}
                 </td>
                 <td className="px-2 py-1">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex gap-1 xl:flex-wrap">
                     {s.flags.map((f) => (
-                      <Badge
-                        key={f}
-                        variant="outline"
-                        className="px-1 py-0 text-[10px] font-normal"
-                      >
-                        {f}
-                      </Badge>
+                      <FlagBadge key={f} flag={f} />
                     ))}
                     {s.tags.map((t) => (
                       <Badge
                         key={t}
                         variant="secondary"
-                        className="px-1 py-0 text-[10px] font-normal"
+                        className="px-1.5 py-0 text-[11px] font-normal"
                       >
                         #{t}
                       </Badge>
@@ -355,13 +378,15 @@ function SolventsTab() {
                   </div>
                 </td>
                 <td className="px-2 py-1 text-xs whitespace-nowrap">
-                  {!s.isDefault
-                    ? 'added'
-                    : s.modified
-                      ? 'edited'
-                      : s.crossChecked
-                        ? '✓ checked'
-                        : '⚠ single source'}
+                  {!s.isDefault ? (
+                    'Added by you'
+                  ) : s.modified ? (
+                    'Edited'
+                  ) : s.crossChecked ? (
+                    <span className="text-muted-foreground">✓ Checked</span>
+                  ) : (
+                    <span className="text-amber-700 dark:text-amber-400">⚠ Single source</span>
+                  )}
                 </td>
                 <td className="px-2 py-1 text-right whitespace-nowrap">
                   <Button
@@ -376,12 +401,7 @@ function SolventsTab() {
                     variant="ghost"
                     size="icon"
                     aria-label={`Delete ${s.name}`}
-                    onClick={async () => {
-                      await deleteSolvents([s.id]);
-                      toast.success(`Deleted ${s.name}.`, {
-                        action: { label: 'Undo', onClick: () => void db.solvents.put(s) },
-                      });
-                    }}
+                    onClick={() => remove([s.id], s.name)}
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </Button>
@@ -427,8 +447,8 @@ function MaterialsTab() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Materials (polymers, solutes) are spheres you create: by hand, by CSV import, or from a fit
-        on the Fit page. None are shipped by default; record the source of each sphere.
+        A material (polymer, solute, coating) is a solubility sphere: its centre δD, δP, δH and its
+        radius R0. Record where each one comes from.
       </p>
       <div className="chrome flex flex-wrap gap-2">
         <Button
@@ -476,8 +496,19 @@ function MaterialsTab() {
         <MaterialForm draft={draft} existing={materials} onDone={() => setDraft(null)} />
       ) : null}
       {materials.length === 0 && !draft ? (
-        <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-          No materials yet. Add one, import a CSV, or save a fitted sphere.
+        <div className="panel">
+          <EmptyState
+            title="No materials yet"
+            icon={<Target />}
+            action={
+              <Button className="mt-1" variant="outline" onClick={() => navigate('fit')}>
+                Fit a sphere from solvent tests
+              </Button>
+            }
+          >
+            Enter published values by hand, import a CSV, or fit a sphere to your own tests. Saved
+            materials can be compared in Explore and used as targets in Optimize.
+          </EmptyState>
         </div>
       ) : (
         <div className="overflow-auto panel">
@@ -706,7 +737,7 @@ function PairsTab() {
           <Plus className="size-4" aria-hidden /> Add pair
         </Button>
       </div>
-      <ul className="divide-y panel">
+      <ul className="panel max-w-3xl divide-y">
         {pairs.map((p) => (
           <li key={p.id} className="flex items-center gap-2 px-3 py-1.5 text-sm">
             <span className="flex-1">

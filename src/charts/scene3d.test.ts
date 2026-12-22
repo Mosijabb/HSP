@@ -14,6 +14,7 @@ import {
   ticks,
   VIEW_PRESETS,
   type V3,
+  placeLabels,
 } from './scene3d';
 
 const vp = { width: 800, height: 600, inset: { l: 60, r: 60, t: 40, b: 60 } };
@@ -175,5 +176,25 @@ describe('3-D scene geometry', () => {
     expect(ticks(-0.6, 21.3, 5)).toEqual([0, 5, 10, 15, 20]);
     expect(angleDelta(170 * DEG, -170 * DEG)).toBeCloseTo(20 * DEG, 12);
     expect(angleDelta(-170 * DEG, 170 * DEG)).toBeCloseTo(-20 * DEG, 12);
+  });
+});
+
+describe('placeLabels', () => {
+  it('puts a lone name above its point', () => {
+    expect(placeLabels([{ x: 50, y: 50, text: 'Water' }], 10)).toEqual([
+      { x: 50, y: 40, anchor: 'middle' },
+    ]);
+  });
+
+  it('moves a name that would cover its neighbour', () => {
+    const [a, b] = placeLabels(
+      [
+        { x: 50, y: 50, text: 'Pyridine' },
+        { x: 60, y: 50, text: 'Nitropropane' },
+      ],
+      10,
+    );
+    expect(a).toEqual({ x: 50, y: 40, anchor: 'middle' });
+    expect(b!.y).toBeGreaterThan(50);
   });
 });

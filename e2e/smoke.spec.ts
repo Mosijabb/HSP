@@ -17,7 +17,7 @@ test('load app, fit a sphere on the sample data, see the 3-D plot', async ({ pag
   ).toBeVisible();
   await expect(page.getByText(/of 180 solvents inside/)).toBeVisible();
 
-  await page.getByRole('link', { name: 'Fit' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Fit' }).click();
   await expect(
     page.getByRole('heading', { name: 'Fit a solubility sphere', level: 1 }),
   ).toBeVisible();

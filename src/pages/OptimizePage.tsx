@@ -3,11 +3,12 @@
  * from a user-selected pool under constraints, or run target-set mode (dissolve A, not
  * B). Searches run in the Web Worker.
  */
-import { useCallback, useMemo } from 'react';
-import { Download, Eye, Play, Square } from 'lucide-react';
+import { useCallback, useMemo, useRef } from 'react';
+import { Download, Eye, FlaskConical, Play, Square } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   LEGACY_ALPHA,
+  raSquared,
   temperatureCorrectHSP,
   type BlendResult,
   type BlendSearchConfig,
@@ -17,11 +18,11 @@ import {
 import { BlendExplorer } from '@/components/BlendExplorer';
 import { CandidatePool } from '@/components/CandidatePool';
 import { EmptyState } from '@/components/ChartCard';
+import { FlagBadge } from '@/components/FlagBadge';
 import { NativeSelect } from '@/components/NativeSelect';
-import { NumberField } from '@/components/NumberField';
+import { NumberField, OptionalNumberField } from '@/components/NumberField';
 import { TargetPicker } from '@/components/TargetPicker';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -35,6 +36,8 @@ import { toCSV } from '@/lib/csv';
 import { db } from '@/lib/db';
 import { FLAG_DEFINITIONS } from '@/lib/defaultData';
 import { downloadCSV } from '@/lib/download';
+import { flagLabel } from '@/lib/flags';
+import { reveal } from '@/lib/reveal';
 import { navigate } from '@/lib/router';
 import { useEffectiveMode } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -72,9 +75,11 @@ export function OptimizePage() {
   const t = useChartTokens(mode, s.publication);
   const setO = (patch: Partial<OptimizeSettings>) => s.set({ opt: { ...o, ...patch } });
 
+  const resultsRef = useRef<HTMLDivElement>(null);
   const onDone = useCallback(
     (r: JobResult) => {
       const st = useApp.getState();
+      reveal(resultsRef.current);
       if (r.kind === 'blend') {
         st.set({
           optResults: {
@@ -109,8 +114,8 @@ export function OptimizePage() {
   if (!solvents || !materials) return <p className="text-sm text-muted-foreground">Loading…</p>;
   const pool = solvents.filter((x) => o.poolIds.includes(x.id));
 
-  const baseConfig = () => ({
-    candidates: pool.map((x) => toCandidate(x, o.temperature)),
+  const baseConfig = (from: SolventRecord[]) => ({
+    candidates: from.map((x) => toCandidate(x, o.temperature)),
     componentCounts: o.counts,
     minFraction: o.minFraction,
     maxFraction: o.maxFraction,
@@ -124,8 +129,8 @@ export function OptimizePage() {
       : {}),
   });
 
-  const run = () => {
-    if (pool.length === 0) {
+  const run = (from = pool) => {
+    if (from.length === 0) {
       toast.error('Select at least one candidate solvent.');
       return;
     }
@@ -135,7 +140,7 @@ export function OptimizePage() {
     }
     if (o.mode === 'single') {
       const config: BlendSearchConfig = {
-        ...baseConfig(),
+        ...baseConfig(from),
         target: target.center,
         r0: target.r0,
         sort: o.costWeight > 0 && o.sort === 'ra' ? 'objective' : o.sort,
@@ -156,13 +161,23 @@ export function OptimizePage() {
         return;
       }
       const config: SelectiveConfig = {
-        ...baseConfig(),
+        ...baseConfig(from),
         dissolve,
         avoid,
         selectiveOnly: o.selectiveOnly,
       };
       job.run({ kind: 'selective', config });
     }
+  };
+
+  /** One-click start: the solvents closest to the target, as many as the exact search handles at once. */
+  const runClosest = () => {
+    const closest = solvents
+      .slice()
+      .sort((a, b) => raSquared(a.hsp, target.center) - raSquared(b.hsp, target.center))
+      .slice(0, 30);
+    setO({ poolIds: closest.map((x) => x.id) });
+    run(closest);
   };
 
   const res = s.optResults;
@@ -251,7 +266,7 @@ export function OptimizePage() {
         )}
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <section aria-label="Candidate pool" className="chrome panel p-4">
           <h2 className="mb-2 text-sm font-semibold">Candidate pool</h2>
           <CandidatePool
@@ -277,49 +292,50 @@ export function OptimizePage() {
                     })
                   }
                 />
-                {k === 1 ? 'Single solvents' : `${k}`}
+                {k === 1 ? 'Single solvents' : `${k} solvents`}
               </label>
             ))}
           </fieldset>
-          <div className="flex flex-wrap gap-3">
-            <OptionalNumber
-              label="Max bp (°C)"
-              value={o.maxBp}
-              onChange={(v) => setO({ maxBp: v })}
-            />
-            <OptionalNumber
-              label="Min bp (°C)"
+          <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
+            <OptionalNumberField
+              label="Min boiling point"
+              unit="°C"
               value={o.minBp}
-              onChange={(v) => setO({ minBp: v })}
+              min={-273}
+              max={1000}
+              onCommit={(v) => setO({ minBp: v })}
+            />
+            <OptionalNumberField
+              label="Max boiling point"
+              unit="°C"
+              value={o.maxBp}
+              min={-273}
+              max={1000}
+              onCommit={(v) => setO({ maxBp: v })}
             />
             <NumberField
-              className="w-28"
-              label="Min fraction"
-              value={o.minFraction}
-              min={0}
-              max={0.5}
-              step={0.01}
-              onCommit={(v) => setO({ minFraction: v })}
-              hint="per component"
-            />
-            <NumberField
-              className="w-28"
-              label="Max fraction"
-              value={o.maxFraction}
-              min={0.05}
-              max={1}
-              step={0.01}
-              onCommit={(v) => setO({ maxFraction: v })}
-              hint="per component"
-            />
-            <NumberField
-              className="w-24"
-              label="Top N"
+              label="Results to keep"
               value={o.topN}
               min={1}
               max={1000}
               step={1}
               onCommit={(v) => setO({ topN: Math.round(v) })}
+            />
+            <NumberField
+              label="Min fraction of each"
+              value={o.minFraction}
+              min={0}
+              max={0.5}
+              step={0.01}
+              onCommit={(v) => setO({ minFraction: v })}
+            />
+            <NumberField
+              label="Max fraction of each"
+              value={o.maxFraction}
+              min={0.05}
+              max={1}
+              step={0.01}
+              onCommit={(v) => setO({ maxFraction: v })}
             />
           </div>
           <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
@@ -341,32 +357,36 @@ export function OptimizePage() {
                     })
                   }
                 />
-                {f}
+                {flagLabel(f)}
               </label>
             ))}
           </fieldset>
           <details>
             <summary className="cursor-pointer text-sm">
-              More: ΔP, RED limit, cost, immiscible pairs, temperature
+              More limits: ΔP, RED, cost, immiscible pairs, temperature
             </summary>
-            <div className="mt-2 flex flex-wrap items-end gap-3">
-              <OptionalNumber
-                label="Max ΔP (heuristic)"
+            <div className="mt-3 grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
+              <OptionalNumberField
+                label="Max ΔP"
+                unit="heuristic"
                 value={o.maxDeltaP}
-                onChange={(v) => setO({ maxDeltaP: v })}
+                min={0}
+                max={1000}
+                onCommit={(v) => setO({ maxDeltaP: v })}
               />
               {o.mode === 'single' ? (
-                <OptionalNumber
+                <OptionalNumberField
                   label="Max RED"
                   value={o.maxRED}
-                  onChange={(v) => setO({ maxRED: v })}
+                  min={0}
+                  max={1000}
+                  onCommit={(v) => setO({ maxRED: v })}
                 />
               ) : null}
               {o.mode === 'single' ? (
                 <NumberField
-                  className="w-36"
                   label="Cost weight w"
-                  unit="MPa / cost unit"
+                  unit="MPa/cost"
                   value={o.costWeight}
                   min={0}
                   max={1e6}
@@ -375,9 +395,8 @@ export function OptimizePage() {
                 />
               ) : null}
               <NumberField
-                className="w-36"
-                label="Temperature (experimental)"
-                unit="°C"
+                label="Temperature"
+                unit="°C, experimental"
                 value={o.temperature}
                 min={-50}
                 max={250}
@@ -385,7 +404,7 @@ export function OptimizePage() {
                 onCommit={(v) => setO({ temperature: v })}
                 hint="25 = no correction"
               />
-              <div className="flex items-center gap-2">
+              <div className="col-span-full flex items-center gap-2">
                 <Switch
                   id="immisc"
                   checked={o.useImmiscible}
@@ -421,7 +440,7 @@ export function OptimizePage() {
                 <Square className="size-4" aria-hidden /> Cancel
               </Button>
             ) : (
-              <Button onClick={run} disabled={pool.length === 0}>
+              <Button onClick={() => run()} disabled={pool.length === 0}>
                 <Play className="size-4" aria-hidden /> Run optimization
               </Button>
             )}
@@ -453,80 +472,66 @@ export function OptimizePage() {
         </section>
       </div>
 
-      {o.mode === 'single' ? (
-        res ? (
-          <>
-            <BlendResultsTable
-              res={res}
-              selectedKey={s.selectedBlendKey}
-              onSelect={(k) => s.set({ selectedBlendKey: k })}
-              showHealth={o.showHealth}
-              setShowHealth={(v) => setO({ showHealth: v })}
-            />
-            {selected ? (
-              <BlendExplorer
-                key={selected.key}
-                blend={selected}
-                target={res.target}
-                r0={res.r0}
-                targetName={res.targetName}
-                lo={selected.components.map(() =>
-                  selected.components.length === 1 ? 1 : o.minFraction,
-                )}
-                hi={selected.components.map(() =>
-                  selected.components.length === 1 ? 1 : o.maxFraction,
-                )}
-                library={solvents}
-                tokens={t}
+      <div ref={resultsRef} className="flex scroll-mt-4 flex-col gap-4">
+        {o.mode === 'single' ? (
+          res ? (
+            <>
+              <BlendResultsTable
+                res={res}
+                selectedKey={s.selectedBlendKey}
+                onSelect={(k) => s.set({ selectedBlendKey: k })}
+                showHealth={o.showHealth}
+                setShowHealth={(v) => setO({ showHealth: v })}
               />
-            ) : null}
-          </>
+              {selected ? (
+                <BlendExplorer
+                  key={selected.key}
+                  blend={selected}
+                  target={res.target}
+                  r0={res.r0}
+                  targetName={res.targetName}
+                  lo={selected.components.map(() =>
+                    selected.components.length === 1 ? 1 : o.minFraction,
+                  )}
+                  hi={selected.components.map(() =>
+                    selected.components.length === 1 ? 1 : o.maxFraction,
+                  )}
+                  library={solvents}
+                  tokens={t}
+                />
+              ) : null}
+            </>
+          ) : (
+            <div className="panel">
+              <EmptyState
+                title="No results yet"
+                icon={<FlaskConical />}
+                action={
+                  <Button
+                    className="mt-1"
+                    variant="outline"
+                    onClick={runClosest}
+                    disabled={job.running || solvents.length === 0}
+                  >
+                    <Play className="size-4" aria-hidden /> Search the 30 closest solvents
+                  </Button>
+                }
+              >
+                Pick candidates and limits above, or let the search start from the solvents closest
+                to {target.name}.
+              </EmptyState>
+            </div>
+          )
+        ) : s.selResults ? (
+          <SelectiveTable />
         ) : (
-          <EmptyState title="No results yet">
-            Select a candidate pool and constraints, then run the optimization.
-          </EmptyState>
-        )
-      ) : s.selResults ? (
-        <SelectiveTable />
-      ) : (
-        <EmptyState title="No target-set results yet">
-          Choose materials to dissolve and to avoid, then run.
-        </EmptyState>
-      )}
-    </div>
-  );
-}
-
-function OptionalNumber({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number | null;
-  onChange: (v: number | null) => void;
-}) {
-  return (
-    <div className="flex items-end gap-1">
-      <label className="flex items-center gap-1 pb-2 text-xs" title={`Enable ${label}`}>
-        <Checkbox
-          checked={value !== null}
-          onCheckedChange={(v) => onChange(v === true ? 0 : null)}
-          aria-label={`Enable ${label}`}
-        />
-      </label>
-      {value !== null ? (
-        <NumberField
-          className="w-28"
-          label={label}
-          value={value}
-          min={-100}
-          max={1000}
-          onCommit={onChange}
-        />
-      ) : (
-        <span className="pb-2 text-xs text-muted-foreground">{label}: off</span>
-      )}
+          <div className="panel">
+            <EmptyState title="No target-set results yet" icon={<FlaskConical />}>
+              Choose materials to dissolve and to avoid, select candidates, then run.
+            </EmptyState>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -596,7 +601,7 @@ function BlendResultsTable({
           {res.temperature !== 25 ? ` · HSP corrected to ${res.temperature} °C (experimental)` : ''}
         </span>
         <label
-          className="ml-auto flex items-center gap-2 text-xs"
+          className="flex items-center gap-2 text-xs sm:ml-auto"
           title="φ-weighted NFPA health index from Jabbari 2018. Legacy only, with no toxicological basis."
         >
           <Switch checked={showHealth} onCheckedChange={setShowHealth} /> Legacy health index
@@ -626,7 +631,7 @@ function BlendResultsTable({
           <ul className="mt-1 columns-2 text-muted-foreground">
             {res.excluded.map((e) => (
               <li key={e.id}>
-                {e.name}: {e.reason}
+                {e.name}: {e.reason.replace(/^flag: (.+)$/, (_, f: string) => flagLabel(f))}
               </li>
             ))}
           </ul>
@@ -729,14 +734,7 @@ function BlendResultsTable({
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {b.compliance.map((c) => (
-                          <Badge
-                            key={`${c.id}-${c.flag}`}
-                            variant="outline"
-                            className="px-1 py-0 text-[10px] font-normal"
-                            title={FLAG_DEFINITIONS[c.flag]}
-                          >
-                            {c.flag} · {c.name}
-                          </Badge>
+                          <FlagBadge key={`${c.id}-${c.flag}`} flag={c.flag} of={c.name} />
                         ))}
                       </div>
                     )}
@@ -785,7 +783,7 @@ function SelectiveTable() {
         <h2 className="text-sm font-semibold">Target-set results</h2>
         <span className="text-xs text-muted-foreground">
           {res.setsConsidered.toLocaleString()} sets · {res.selectiveCount} selective shown · S =
-          min(1 − RED_dissolve, RED_avoid − 1), heuristic search for blends
+          min(1 − RED dissolve, RED avoid − 1), heuristic search for blends
         </span>
         <Button variant="ghost" size="sm" className="ml-auto" onClick={exportCsv}>
           <Download className="size-4" aria-hidden /> CSV
@@ -838,7 +836,7 @@ function SelectiveTable() {
                 </td>
                 <td className="px-2 py-1">{r.selective ? '✓ yes' : 'no'}</td>
                 <td className="px-2 py-1 text-xs">
-                  {r.compliance.map((c) => `${c.flag} (${c.name})`).join(', ') || '—'}
+                  {r.compliance.map((c) => `${flagLabel(c.flag)} (${c.name})`).join(', ') || '—'}
                 </td>
               </tr>
             ))}

@@ -8,7 +8,7 @@ import { exportSvgChart, findExportSvg, svgChartToDataURL } from './svgExport';
 type PlotlyStatic = typeof PlotlyNS;
 let plotlyRef: PlotlyStatic | null = null;
 
-/** Called by the lazy loader once plotly.js-dist-min is available. */
+/** Called by the lazy loader once the Plotly bundle is available. */
 export function registerPlotly(p: unknown): void {
   plotlyRef = p as PlotlyStatic;
 }
@@ -43,7 +43,7 @@ export async function chartToDataURL(gd: HTMLElement, width = 1000, height = 650
 
 /** Plotly gets the app's own (self-hosted) typeface, with system fallbacks for exports. */
 export const CHART_FONT =
-  '"Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  '"IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export function baseLayout(t: ChartTokens, publication: boolean): Partial<Layout> {
   const size = publication ? 16 : 12;

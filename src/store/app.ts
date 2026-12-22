@@ -98,6 +98,8 @@ interface AppState {
   selectedId: string | null;
   blendOverlay: BlendOverlay | null;
   inspectorOpen: boolean;
+  /** The getting-started strip on Explore was dismissed. */
+  introSeen: boolean;
   /** Fit page draft. */
   fitRows: TestRow[];
   fitName: string;
@@ -149,6 +151,7 @@ export const useApp = create<AppState>()(
       selectedId: null,
       blendOverlay: null,
       inspectorOpen: true,
+      introSeen: false,
       fitRows: [],
       fitName: 'Untitled test set',
       fitObjective: 'desirability',
@@ -180,6 +183,7 @@ export const useApp = create<AppState>()(
         showBlends: s.showBlends,
         topN: s.topN,
         inspectorOpen: s.inspectorOpen,
+        introSeen: s.introSeen,
         fitRows: s.fitRows,
         fitName: s.fitName,
         fitObjective: s.fitObjective,

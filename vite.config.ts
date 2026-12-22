@@ -32,7 +32,7 @@ export default defineConfig({
         short_name: 'HSP Optimizer',
         description:
           'Hansen solubility parameter solvent selection, sphere fitting and blend optimization. Runs entirely in your browser.',
-        theme_color: '#0f172a',
+        theme_color: '#121619',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/#/explore',
@@ -50,14 +50,25 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ttf,txt}'],
-        // Plotly (~4.6 MB) and the PDF fonts must be precached for full offline use.
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // Scripts the interface never uses; the browser still fetches them on demand.
+        globIgnores: ['**/*-{cyrillic,cyrillic-ext,vietnamese}-*.woff2'],
+        // Plotly (~1.4 MB) and the PDF fonts must be precached for full offline use.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
       },
     }),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // jsPDF imports these only for .html() and SVG input, which the report does not use.
+      ...Object.fromEntries(
+        ['html2canvas', 'dompurify', 'canvg'].map((m) => [
+          m,
+          fileURLToPath(new URL('./src/lib/emptyModule.ts', import.meta.url)),
+        ]),
+      ),
+    },
   },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
@@ -67,10 +78,12 @@ export default defineConfig({
   preview: { headers: SECURITY_HEADERS },
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 5000,
+    chunkSizeWarningLimit: 1600,
   },
   test: {
     environment: 'node',
+    // dense-scan checks take seconds with coverage on, and longer on a busy CI runner
+    testTimeout: 30_000,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     coverage: {
       provider: 'v8',

@@ -22,6 +22,7 @@ interface RawSolvent {
   notes?: string;
 }
 
+/** Full data notice from solvents.json. */
 export const DEFAULT_DB_NOTICE: string = raw._NOTICE;
 export const DEFAULT_DB_VERSION: string = raw.version;
 export const FLAG_DEFINITIONS: Record<string, string> = raw.flagDefinitions;

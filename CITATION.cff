@@ -4,11 +4,11 @@ message: >-
   "references" and the software version you used.
 title: HSP Solvent Optimizer
 version: 3.0.0
-date-released: '2026-12-07' # TODO: set to the actual release date
+date-released: '2026-12-07'
 type: software
 license: MIT
-repository-code: 'https://github.com/Mosijabb/hsp-solvent-optimizer' # TODO: confirm repository URL
-url: 'https://TODO.example' # TODO: deployed app URL
+repository-code: 'https://github.com/Mosijabb/HSP'
+# Add `url:` once the app has a public address.
 abstract: >-
   Client-side web application for Hansen solubility parameter (HSP) work:
   solvent ranking by RED, sphere fitting from solvent tests (HSPiP-style
@@ -23,10 +23,8 @@ keywords:
 authors:
   - family-names: Jabbari
     given-names: Mostafa
-    orcid: 'https://orcid.org/TODO-0000-0000-0000' # TODO: ORCID
-    affiliation: 'TODO' # TODO: current affiliation
+    # Optional: add `orcid:` and `affiliation:`.
 references:
-  # TODO: verify all fields against the published versions.
   - type: article
     title: >-
       Computer-Aided Theoretical Solvent Selection using the Simplex Method
@@ -62,9 +60,9 @@ references:
       - family-names: Taherzadeh
         given-names: Mohammad J.
     journal: Zeitschrift für Physikalische Chemie
-    volume: 'TODO' # TODO: volume
-    issue: 'TODO' # TODO: issue
-    start: 'TODO' # TODO: first page
-    end: 'TODO' # TODO: last page
-    year: 2019
+    volume: 234
+    issue: 3
+    start: 517
+    end: 529
+    year: 2020 # published online 2019-08-10
     doi: 10.1515/zpch-2018-1299

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { FLAG_DEFINITIONS } from '@/lib/defaultData';
+import { flagLabel } from '@/lib/flags';
 import type { SolventRecord } from '@/lib/types';
 import { DESCRIPTOR_RANGES } from '@/lib/validate';
 
@@ -140,10 +141,10 @@ export function SolventForm({ initial, existingNames, onSave, onCancel }: Props)
       {initial.isDefault ? (
         <p className="text-xs text-muted-foreground">
           This is a default-database row. Your edits are kept until you reset the library to
-          defaults.
+          defaults. Changing δD, δP or δH clears its cross-checked mark.
         </p>
       ) : null}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         {field(
           'sf-name',
           'Name *',
@@ -208,7 +209,7 @@ export function SolventForm({ initial, existingNames, onSave, onCancel }: Props)
         {[...new Set([...Object.keys(FLAG_DEFINITIONS), ...flags])].map((f) => (
           <label
             key={f}
-            className="flex items-center gap-1.5 text-sm"
+            className="flex h-8 items-center gap-1.5 text-sm"
             title={FLAG_DEFINITIONS[f] ?? 'Custom flag'}
           >
             <Checkbox
@@ -217,14 +218,14 @@ export function SolventForm({ initial, existingNames, onSave, onCancel }: Props)
                 setFlags(v === true ? [...flags, f] : flags.filter((x) => x !== f))
               }
             />
-            {f}
+            {flagLabel(f)}
           </label>
         ))}
         <span className="flex items-center gap-1">
           <Input
             aria-label="Custom flag"
             placeholder="custom flag"
-            className="h-7 w-32 text-xs"
+            className="h-8 w-32 text-sm"
             value={customFlag}
             onChange={(e) => setCustomFlag(e.target.value)}
           />

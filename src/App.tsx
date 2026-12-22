@@ -1,22 +1,29 @@
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/components/AppShell';
 import { PwaPrompt } from '@/components/PwaPrompt';
-import { DisplaySettings, SolventDetails } from '@/components/Inspector';
-import { useDatabaseReady, useMaterials, useSolvents, useTarget } from '@/hooks/useData';
+import { useDatabaseReady } from '@/hooks/useData';
 import { navigate, ROUTES, useRoute, type Route } from '@/lib/router';
 import { useApplyTheme } from '@/lib/theme';
-import { useApp } from '@/store/app';
 import { ExplorePage } from '@/pages/ExplorePage';
-import { FitPage } from '@/pages/FitPage';
-import { OptimizePage } from '@/pages/OptimizePage';
-import { LibraryPage } from '@/pages/LibraryPage';
-import { ProjectsPage } from '@/pages/ProjectsPage';
-import { AboutPage } from '@/pages/AboutPage';
 import { FitHelp, OptimizeHelp } from '@/components/HelpPanels';
+import { APP_NAME } from '@/lib/version';
+
+// Explore is the landing page and ships in the main bundle; the rest load on first visit.
+const FitPage = lazy(() => import('@/pages/FitPage').then((m) => ({ default: m.FitPage })));
+const OptimizePage = lazy(() =>
+  import('@/pages/OptimizePage').then((m) => ({ default: m.OptimizePage })),
+);
+const LibraryPage = lazy(() =>
+  import('@/pages/LibraryPage').then((m) => ({ default: m.LibraryPage })),
+);
+const ProjectsPage = lazy(() =>
+  import('@/pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
+);
+const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 
 const TITLES: Record<Route, string> = {
   explore: 'Explore',
@@ -36,36 +43,10 @@ const DESCRIPTIONS: Record<Route, string> = {
   about: 'Formulas, references, limitations and how to cite',
 };
 
-function ExploreInspector() {
-  const solvents = useSolvents();
-  const materials = useMaterials();
-  const target = useTarget(materials);
-  const selectedId = useApp((s) => s.selectedId);
-  const select = useApp((s) => s.select);
-  const selected = solvents?.find((s) => s.id === selectedId);
-  return (
-    <div className="flex flex-col gap-6">
-      {selected ? (
-        <SolventDetails solvent={selected} target={target} onClose={() => select(null)} />
-      ) : (
-        <div className="rounded-lg border border-dashed p-4 text-center">
-          <p className="text-sm font-medium">No solvent selected</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Click a point in a chart or a row in the ranking to see its details here.
-          </p>
-        </div>
-      )}
-      <div className="border-t pt-5">
-        <DisplaySettings />
-      </div>
-    </div>
-  );
-}
-
-function page(route: Route): { body: ReactNode; inspector?: ReactNode } {
+function page(route: Route): { body: ReactNode; inspector?: ReactNode; bare?: boolean } {
   switch (route) {
     case 'explore':
-      return { body: <ExplorePage />, inspector: <ExploreInspector /> };
+      return { body: <ExplorePage />, bare: true };
     case 'fit':
       return { body: <FitPage />, inspector: <FitHelp /> };
     case 'optimize':
@@ -118,7 +99,10 @@ export function App() {
   useShortcuts();
   useUnhandledRejectionToast();
   const { ready, error } = useDatabaseReady();
-  const { body, inspector } = page(route);
+  useEffect(() => {
+    document.title = `${TITLES[route]} · ${APP_NAME}`;
+  }, [route]);
+  const { body, inspector, bare } = page(route);
   return (
     <TooltipProvider>
       <AppShell
@@ -126,6 +110,7 @@ export function App() {
         title={TITLES[route]}
         description={DESCRIPTIONS[route]}
         inspector={inspector}
+        bare={bare}
       >
         {error ? (
           <p role="alert" className="text-sm text-destructive">
@@ -141,7 +126,11 @@ export function App() {
           <p className="text-sm text-muted-foreground">Preparing local database…</p>
         )}
       </AppShell>
-      <Toaster theme={mode} position="bottom-right" />
+      <Toaster
+        theme={mode}
+        position="bottom-right"
+        mobileOffset={{ bottom: '4.5rem', left: '0.75rem', right: '0.75rem' }}
+      />
       <PwaPrompt />
     </TooltipProvider>
   );
